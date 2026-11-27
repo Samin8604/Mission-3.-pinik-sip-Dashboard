@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PINIK SIP — Tea Business Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+:root{
+  --primary:#14532D;
+  --primary-hover:#166534;
+  --primary-soft:#DCFCE7;
+  --primary-ring:rgba(20,83,45,.18);
+  --bg:#F8FAFC;
+  --card:#FFFFFF;
+  --text:#0F172A;
+  --text-soft:#334155;
+  --muted:#64748B;
+  --border:#E2E8F0;
+  --border-strong:#CBD5E1;
+  --hover:#F1F5F9;
+  --success:#16A34A;
+  --success-soft:#DCFCE7;
+  --warning:#D97706;
+  --warning-soft:#FEF3C7;
+  --danger:#DC2626;
+  --danger-soft:#FEE2E2;
+  --info:#2563EB;
+  --info-soft:#DBEAFE;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow:0 4px 16px rgba(15,23,42,.06);
+  --shadow-lg:0 12px 32px rgba(15,23,42,.12);
+  --radius:16px;
+  --sidebar-w:264px;
+  --topbar-h:68px;
+  --font:'Inter','Hind Siliguri',system-ui,sans-serif;
+}
+html[data-theme="dark"]{
+  --primary:#22C55E;
+  --primary-hover:#4ADE80;
+  --primary-soft:rgba(34,197,94,.12);
+  --primary-ring:rgba(34,197,94,.2);
+  --bg:#0B1220;
+  --card:#111A2B;
+  --text:#F1F5F9;
+  --text-soft:#E2E8F0;
+  --muted:#94A3B8;
+  --border:#233047;
+  --border-strong:#33415C;
+  --hover:#1A2438;
+  --success:#4ADE80;
+  --success-soft:rgba(74,222,128,.14);
+  --warning:#FBBF24;
+  --warning-soft:rgba(251,191,36,.14);
+  --danger:#F87171;
+  --danger-soft:rgba(248,113,113,.14);
+  --info:#60A5FA;
+  --info-soft:rgba(96,165,250,.14);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow:0 4px 16px rgba(0,0,0,.35);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  line-height:1.5;
+  transition:background .3s ease,color .3s ease;
+  overflow-x:hidden;
+}
+::selection{background:var(--primary-soft)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+html[lang="bn"] body{font-family:'Hind Siliguri','Inter',system-ui,sans-serif}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar-w);z-index:60;
+  background:var(--card);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  transition:transform .3s cubic-bezier(.4,0,.2,1),background .3s ease,border-color .3s ease;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:20px 20px 18px;border-bottom:1px solid var(--border)}
+.brand-logo{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px var(--primary-ring);
+}
+.brand-logo svg{width:24px;height:24px}
+html[data-theme="dark"] .brand-logo{background:rgba(34,197,94,.16);color:var(--primary)}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:.4px;line-height:1.2}
+.brand-tag{font-size:11px;color:var(--muted);font-weight:500}
+.nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-item{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:11px 14px;border-radius:10px;border:none;background:transparent;
+  color:var(--muted);font-size:14px;font-weight:600;text-align:left;
+  transition:all .2s ease;position:relative;
+}
+.nav-item svg{width:19px;height:19px;flex-shrink:0;transition:transform .2s ease}
+.nav-item:hover{background:var(--hover);color:var(--text)}
+.nav-item:hover svg{transform:translateX(2px)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary)}
+.nav-item.active::before{
+  content:"";position:absolute;left:-12px;top:20%;bottom:20%;width:3px;
+  border-radius:0 3px 3px 0;background:var(--primary);
+}
+.nav-badge{
+  margin-left:auto;background:var(--warning);color:#fff;font-size:11px;font-weight:700;
+  padding:1px 7px;border-radius:20px;
+}
+.sidebar-foot{padding:14px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sidebar-foot .dot{width:7px;height:7px;border-radius:50%;background:var(--success);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);
+  z-index:55;opacity:0;visibility:hidden;transition:all .3s ease;
+}
+.overlay.show{opacity:1;visibility:visible}
+
+/* ---------- Topbar ---------- */
+.main{margin-left:var(--sidebar-w);min-height:100vh;transition:margin .3s ease}
+.topbar{
+  position:sticky;top:0;z-index:50;height:var(--topbar-h);
+  background:color-mix(in srgb,var(--card) 85%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;padding:0 24px;
+}
+.icon-btn{
+  width:40px;height:40px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);color:var(--text-soft);display:flex;align-items:center;justify-content:center;
+  transition:all .2s ease;position:relative;flex-shrink:0;
+}
+.icon-btn:hover{background:var(--hover);border-color:var(--border-strong);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.icon-btn svg{width:19px;height:19px}
+.icon-btn .badge{
+  position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;
+  background:var(--danger);color:#fff;font-size:10px;font-weight:700;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;border:2px solid var(--card);
+}
+#hamburger{display:none}
+.search-wrap{position:relative;flex:1;max-width:420px}
+.search-input{
+  width:100%;height:40px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);padding:0 14px 0 40px;font-size:13.5px;outline:none;
+  transition:all .2s ease;
+}
+.search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring);background:var(--card)}
+.search-wrap>svg{position:absolute;left:13px;top:11px;width:17px;height:17px;color:var(--muted);pointer-events:none}
+.search-drop{
+  position:absolute;top:48px;left:0;right:0;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden;display:none;max-height:340px;overflow-y:auto;z-index:70;
+}
+.search-drop.show{display:block;animation:dropIn .18s ease}
+.search-drop .sd-group{padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);background:var(--hover)}
+.search-drop .sd-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .15s}
+.search-drop .sd-item:hover{background:var(--hover)}
+.search-drop .sd-item svg{width:16px;height:16px;color:var(--muted);flex-shrink:0}
+.search-drop .sd-empty{padding:16px;text-align:center;color:var(--muted)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang-btn{
+  height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);
+  color:var(--text-soft);font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px;transition:all .2s ease;
+}
+.lang-btn:hover{background:var(--hover);transform:translateY(-1px)}
+.lang-btn svg{width:16px;height:16px;color:var(--primary)}
+.profile{display:flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;border-radius:12px;border:1px solid var(--border);background:var(--card);cursor:pointer;transition:all .2s ease}
+.profile:hover{background:var(--hover)}
+.avatar{
+  width:34px;height:34px;border-radius:9px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+}
+.profile .p-name{font-size:13px;font-weight:700;line-height:1.2}
+.profile .p-role{font-size:11px;color:var(--muted)}
+
+/* notification panel */
+.notif-panel{
+  position:absolute;top:calc(var(--topbar-h) + 8px);right:24px;width:340px;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);
+  z-index:80;display:none;overflow:hidden;
+}
+.notif-panel.show{display:block;animation:dropIn .2s ease}
+.notif-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px}
+.notif-head button{background:none;border:none;color:var(--primary);font-size:12px;font-weight:600}
+.notif-list{max-height:320px;overflow-y:auto}
+.notif-item{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);transition:background .15s}
+.notif-item:last-child{border-bottom:none}
+.notif-item:hover{background:var(--hover)}
+.notif-item.unread{background:var(--primary-soft)}
+.notif-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-icon svg{width:16px;height:16px}
+.notif-item .n-title{font-size:13px;font-weight:600}
+.notif-item .n-body{font-size:12px;color:var(--muted)}
+.notif-item .n-time{font-size:11px;color:var(--muted);margin-top:2px}
+.notif-empty{padding:32px;text-align:center;color:var(--muted)}
+
+/* ---------- Content / pages ---------- */
+.content{padding:26px 28px 60px;max-width:1440px;margin:0 auto}
+.page{display:none}
+.page.active{display:block;animation:pageIn .35s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-title{font-size:23px;font-weight:800;letter-spacing:-.3px}
+.page-sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.reveal{opacity:0;transform:translateY(16px);transition:all .55s cubic-bezier(.22,1,.36,1)}
+.reveal.revealed{opacity:1;transform:none}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);transition:all .25s ease;
+}
+.card:hover{box-shadow:var(--shadow)}
+.card-pad{padding:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border)}
+.card-title{font-size:15px;font-weight:700}
+.card-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* stat cards */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}
+.stat-card{padding:20px;position:relative;overflow:hidden}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.stat-icon svg{width:21px;height:21px}
+.stat-label{font-size:13px;color:var(--muted);font-weight:500}
+.stat-value{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.trend{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:10px}
+.trend svg{width:13px;height:13px}
+.trend.up{color:var(--success);background:var(--success-soft)}
+.trend.down{color:var(--danger);background:var(--danger-soft)}
+.trend.warn{color:var(--warning);background:var(--warning-soft)}
+.si-green{background:var(--success-soft);color:var(--success)}
+.si-blue{background:var(--info-soft);color:var(--info)}
+.si-orange{background:var(--warning-soft);color:var(--warning)}
+.si-green2{background:var(--primary-soft);color:var(--primary)}
+
+/* grids */
+.grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:22px}
+.grid-pl{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-bottom:22px}
+.grid-ana{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.chart-box{position:relative;height:320px;padding:8px 6px}
+.chart-box.tall{height:360px}
+
+/* range tabs */
+.range-tabs{display:flex;gap:6px;background:var(--hover);padding:4px;border-radius:10px}
+.range-tab{border:none;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;transition:all .2s}
+.range-tab.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* P/L */
+.pl-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pl-box{padding:16px;border-radius:12px;border:1px solid var(--border)}
+.pl-box .k{font-size:12px;color:var(--muted);font-weight:600}
+.pl-box .v{font-size:21px;font-weight:800;margin-top:3px;letter-spacing:-.3px}
+.pl-breakdown{display:flex;flex-direction:column;gap:2px}
+.pl-row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px dashed var(--border);font-size:13.5px}
+.pl-row:last-child{border-bottom:none}
+.pl-row .pl-k{display:flex;align-items:center;gap:10px;color:var(--text-soft);font-weight:500}
+.pl-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.pl-row .pl-v{font-weight:700}
+.pl-row.total{border-top:2px solid var(--border);border-bottom:none;margin-top:4px;padding-top:14px;font-size:15px}
+.pl-row.total .pl-k{font-weight:700;color:var(--text)}
+
+/* badges */
+.badge-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:20px}
+.badge-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-pending{background:var(--warning-soft);color:var(--warning)}
+.st-processing{background:var(--info-soft);color:var(--info)}
+.st-delivered{background:var(--success-soft);color:var(--success)}
+.st-cancelled{background:var(--danger-soft);color:var(--danger)}
+
+/* tables */
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{
+  text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--border);background:var(--hover);
+  white-space:nowrap;
+}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--text)}
+td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--hover)}
+tbody tr:last-child td{border-bottom:none}
+.td-strong{font-weight:700}
+.td-muted{color:var(--muted)}
+.cell-prod{display:flex;align-items:center;gap:11px}
+.mini-thumb{width:38px;height:38px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mini-thumb svg{width:18px;height:18px}
+.row-actions{display:flex;gap:6px}
+.sm-btn{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--card);
+  color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .18s ease;
+}
+.sm-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft);transform:translateY(-1px)}
+.sm-btn.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+.sm-btn svg{width:15px;height:15px}
+.status-select{
+  border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);
+  font-size:12.5px;font-weight:600;padding:6px 8px;outline:none;cursor:pointer;
+}
+.status-select:focus{border-color:var(--primary)}
+
+/* filters bar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .search-input{max-width:260px;height:38px}
+.toolbar select{
+  height:38px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);
+  padding:0 12px;font-size:13px;font-weight:500;outline:none;cursor:pointer;
+}
+.toolbar select:focus{border-color:var(--primary)}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border-radius:10px;border:none;
+  font-size:13.5px;font-weight:600;padding:10px 18px;transition:all .2s ease;white-space:nowrap;
+}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px var(--primary-ring)}
+.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px);box-shadow:0 5px 14px var(--primary-ring)}
+html[data-theme="dark"] .btn-primary{color:#0B1220}
+.btn-outline{background:var(--card);border:1px solid var(--border);color:var(--text-soft)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-sm{padding:7px 13px;font-size:12.5px}
+
+/* products grid */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
+.prod-card{overflow:hidden;display:flex;flex-direction:column}
+.prod-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.prod-visual{
+  height:120px;display:flex;align-items:center;justify-content:center;position:relative;
+  background:linear-gradient(135deg,var(--primary-soft),color-mix(in srgb,var(--primary-soft) 55%,var(--card)));
+}
+.prod-visual svg{width:46px;height:46px;color:var(--primary);opacity:.9;transition:transform .3s ease}
+.prod-card:hover .prod-visual svg{transform:scale(1.12) rotate(-4deg)}
+.prod-visual .price-tag{
+  position:absolute;right:12px;top:12px;background:var(--card);border:1px solid var(--border);
+  font-weight:800;font-size:13px;color:var(--primary);padding:4px 11px;border-radius:20px;box-shadow:var(--shadow-sm);
+}
+.prod-body{padding:16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.prod-name{font-size:14.5px;font-weight:700}
+.prod-meta{font-size:12.5px;color:var(--muted)}
+.prod-stats{display:flex;gap:0;border-top:1px solid var(--border);padding-top:12px;margin-top:auto}
+.prod-stat{flex:1;text-align:center}
+.prod-stat+.prod-stat{border-left:1px solid var(--border)}
+.prod-stat .ps-v{font-weight:800;font-size:14px}
+.prod-stat .ps-k{font-size:11px;color:var(--muted)}
+.prod-actions{display:flex;gap:6px;padding:0 16px 16px}
+.prod-actions .sm-btn{flex:1;height:34px}
+.stock-ok{color:var(--success)}
+.stock-low{color:var(--warning)}
+.stock-out{color:var(--danger)}
+
+/* inventory */
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}
+.inv-card{padding:18px;display:flex;gap:14px;align-items:center}
+.inv-ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.inv-ic svg{width:21px;height:21px}
+.inv-v{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.inv-k{font-size:12.5px;color:var(--muted);font-weight:500}
+.stock-input{width:74px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);padding:7px 9px;font-size:13px;font-weight:600;outline:none}
+.stock-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+
+/* modal */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(3px);
+  z-index:100;display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);
+  width:100%;max-width:520px;max-height:92vh;overflow-y:auto;animation:modalIn .28s cubic-bezier(.22,1,.36,1);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:2}
+.modal-title{font-size:16px;font-weight:800}
+.modal-body{padding:22px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--card)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-soft);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);
+  padding:10px 13px;font-size:13.5px;outline:none;transition:all .2s ease;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring);background:var(--card)}
+.field .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+.logo-upload{display:flex;align-items:center;gap:14px}
+.logo-preview{width:56px;height:56px;border-radius:14px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0}
+.logo-preview img{width:100%;height:100%;object-fit:cover}
+
+/* detail rows */
+.detail-list{display:flex;flex-direction:column}
+.detail-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:13.5px}
+.detail-row:last-child{border-bottom:none}
+.detail-row .dk{color:var(--muted);font-weight:500}
+.detail-row .dv{font-weight:700;text-align:right}
+.cust-history{max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;margin-top:8px}
+.cust-history .ch-row{display:flex;justify-content:space-between;gap:10px;padding:10px 13px;border-bottom:1px solid var(--border);font-size:12.5px}
+.cust-history .ch-row:last-child{border-bottom:none}
+
+/* settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.seg{display:flex;gap:6px;background:var(--hover);padding:4px;border-radius:10px;width:fit-content}
+.seg button{border:none;background:transparent;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);transition:all .2s}
+.seg button.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* toast */
+.toast-wrap{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{
+  background:var(--card);border:1px solid var(--border);border-left:4px solid var(--success);
+  border-radius:12px;box-shadow:var(--shadow-lg);padding:13px 18px;font-size:13.5px;font-weight:600;
+  display:flex;align-items:center;gap:10px;animation:toastIn .3s cubic-bezier(.22,1,.36,1);min-width:240px;
+}
+.toast.error{border-left-color:var(--danger)}
+.toast.warn{border-left-color:var(--warning)}
+.toast svg{width:17px;height:17px;color:var(--success);flex-shrink:0}
+.toast.error svg{color:var(--danger)}
+.toast.warn svg{color:var(--warning)}
+@keyframes toastIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.toast.out{animation:toastOut .3s forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(24px)}}
+
+/* empty state */
+.empty{padding:44px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:38px;height:38px;margin-bottom:10px;opacity:.5}
+
+/* responsive */
+@media(max-width:1180px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-pl{grid-template-columns:1fr}
+  .inv-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none;box-shadow:var(--shadow-lg)}
+  .main{margin-left:0}
+  #hamburger{display:flex}
+  .profile .p-info{display:none}
+  .search-wrap{max-width:none}
+}
+@media(max-width:640px){
+  .content{padding:18px 14px 60px}
+  .topbar{padding:0 14px;gap:9px}
+  .stats-grid,.inv-grid,.grid-ana,.settings-grid{grid-template-columns:1fr}
+  .pl-summary{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:22px}
+  .page-title{font-size:20px}
+  .form-grid{grid-template-columns:1fr}
+  .lang-btn span.lbl{display:none}
+  .notif-panel{right:8px;left:8px;width:auto}
+  .toolbar .search-input{max-width:none;flex:1}
+}
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-logo"><i data-lucide="leaf"></i></div>
+    <div>
+      <div class="brand-name">PINIK SIP</div>
+      <div class="brand-tag" data-i18n="brandTag">Tea Business Management</div>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <button class="nav-item active" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span data-i18n="navDashboard">Dashboard</span></button>
+    <button class="nav-item" data-page="orders"><i data-lucide="shopping-cart"></i><span data-i18n="navOrders">Orders</span><span class="nav-badge" id="navPendingBadge">0</span></button>
+    <button class="nav-item" data-page="products"><i data-lucide="package"></i><span data-i18n="navProducts">Products</span></button>
+    <button class="nav-item" data-page="inventory"><i data-lucide="warehouse"></i><span data-i18n="navInventory">Inventory</span></button>
+    <button class="nav-item" data-page="customers"><i data-lucide="users"></i><span data-i18n="navCustomers">Customers</span></button>
+    <button class="nav-item" data-page="expenses"><i data-lucide="receipt"></i><span data-i18n="navExpenses">Expenses</span></button>
+    <button class="nav-item" data-page="analytics"><i data-lucide="bar-chart-3"></i><span data-i18n="navAnalytics">Analytics</span></button>
+    <button class="nav-item" data-page="settings"><i data-lucide="settings"></i><span data-i18n="navSettings">Settings</span></button>
+  </nav>
+  <div class="sidebar-foot"><span class="dot"></span><span data-i18n="allSaved">All data saved locally</span></div>
+</aside>
+<div class="overlay" id="overlay"></div>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <button class="icon-btn" id="hamburger" aria-label="Menu"><i data-lucide="menu"></i></button>
+    <div class="search-wrap">
+      <i data-lucide="search"></i>
+      <input class="search-input" id="globalSearch" data-i18n-ph="searchPh" placeholder="Search orders or products..." autocomplete="off" />
+      <div class="search-drop" id="searchDrop"></div>
+    </div>
+    <div class="topbar-right">
+      <button class="lang-btn" id="langBtn"><i data-lucide="languages"></i><span class="lbl" id="langLabel">বাংলা</span></button>
+      <button class="icon-btn" id="themeBtn" aria-label="Theme"><i data-lucide="moon" id="themeIcon"></i></button>
+      <button class="icon-btn" id="notifBtn" aria-label="Notifications"><i data-lucide="bell"></i><span class="badge" id="notifBadge">0</span></button>
+      <div class="profile">
+        <div class="avatar" id="avatarInitials">S</div>
+        <div class="p-info">
+          <div class="p-name" id="ownerNameTop">Samin</div>
+          <div class="p-role" data-i18n="ownerRole">Business Owner</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- notification panel -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-head"><span data-i18n="notifications">Notifications</span><button id="markReadBtn" data-i18n="markAllRead">Mark all as read</button></div>
+    <div class="notif-list" id="notifList"></div>
+  </div>
+
+  <main class="content">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title" data-i18n="dashHello">Dashboard Overview</h1>
+          <p class="page-sub" data-i18n="dashSub">Here is what is happening in your tea business today.</p>
+        </div>
+        <button class="btn btn-primary" data-open="order"><i data-lucide="plus"></i><span data-i18n="newOrder">New Order</span></button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card stat-card reveal">
+          <div class="stat-top"><div class="stat-icon si-green"><i data-lucide="shopping-bag"></i></div></div>
+          <div class="stat-label" data-i18n="todaySales">Today's Sales</div>
+          <div class="stat-value" id="statTodaySales">৳0</div>
+          <div class="trend up" id="statTodayTrend"><i data-lucide="trending-up"></i><span>+0%</span></div>
+        </div>
+        <div class="card stat-card reveal">
+          <div class="stat-top"><div class="stat-icon si-blue"><i data-lucide="shopping-cart"></i></div></div>
+          <div class="stat-label" data-i18n="totalOrders">Total Orders</div>
+          <div class="stat-value" id="statTotalOrders">0</div>
+          <div class="trend up" id="statOrdersTrend"><i data-lucide="trending-up"></i><span>+0%</span></div>
+        </div>
+        <div class="card stat-card reveal">
+          <div class="stat-top"><div class="stat-icon si-green2"><i data-lucide="users"></i></div></div>
+          <div class="stat-label" data-i18n="newCustomers">New Customers</div>
+          <div class="stat-value" id="statNewCustomers">0</div>
+          <div class="trend up" id="statCustTrend"><i data-lucide="trending-up"></i><span>+0%</span></div>
+        </div>
+        <div class="card stat-card reveal">
+          <div class="stat-top"><div class="stat-icon si-orange"><i data-lucide="clock"></i></div></div>
+          <div class="stat-label" data-i18n="pendingOrders">Pending Orders</div>
+          <div class="stat-value" id="statPending">0</div>
+          <div class="trend warn" id="statPendingTrend"><i data-lucide="alert-triangle"></i><span data-i18n="needsAction">Needs action</span></div>
+        </div>
+      </div>
+
+      <div class="card reveal" style="margin-bottom:22px">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div>
+            <div class="card-title" data-i18n="salesAnalytics">Sales Analytics</div>
+            <div class="card-sub" id="salesCompareSub" data-i18n="salesCompare">Comparing with previous period</div>
+          </div>
+          <div class="range-tabs" id="rangeTabs">
+            <button class="range-tab active" data-range="7" data-i18n="r7">Last 7 Days</button>
+            <button class="range-tab" data-range="30" data-i18n="r30">Last 30 Days</button>
+            <button class="range-tab" data-range="90" data-i18n="r90">Last 90 Days</button>
+            <button class="range-tab" data-range="365" data-i18n="r365">This Year</button>
+          </div>
+        </div>
+        <div class="chart-box tall"><canvas id="salesChart"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card reveal">
+          <div class="card-head">
+            <div><div class="card-title" data-i18n="monthlySales">Monthly Sales</div><div class="card-sub">2026</div></div>
+          </div>
+          <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><div class="card-title" data-i18n="lowStockAlerts">Low Stock Alerts</div><div class="card-sub" data-i18n="lowStockSub">Products running out of stock</div></div>
+            <button class="btn btn-outline btn-sm" data-page-link="inventory"><span data-i18n="manage">Manage</span></button>
+          </div>
+          <div id="lowStockList"></div>
+        </div>
+      </div>
+
+      <!-- Profit & Loss -->
+      <div class="page-head" style="margin-top:34px">
+        <div>
+          <h2 class="page-title" data-i18n="plTitle">Business Profit &amp; Loss</h2>
+          <p class="page-sub" data-i18n="plSub">Net Profit = Total Revenue − Total Expenses</p>
+        </div>
+        <button class="btn btn-outline" data-page-link="expenses"><i data-lucide="receipt"></i><span data-i18n="manageExpenses">Manage Expenses</span></button>
+      </div>
+
+      <div class="grid-pl">
+        <div class="card reveal">
+          <div class="card-head"><div><div class="card-title" data-i18n="plSummary">Profit &amp; Loss Summary</div><div class="card-sub" data-i18n="plAllTime">All-time business figures</div></div></div>
+          <div class="card-pad">
+            <div class="pl-summary" style="margin-bottom:18px">
+              <div class="pl-box" style="background:var(--success-soft);border-color:transparent">
+                <div class="k" data-i18n="totalProfit">Total Profit</div>
+                <div class="v" id="plTotalProfit" style="color:var(--success)">৳0</div>
+              </div>
+              <div class="pl-box" style="background:var(--danger-soft);border-color:transparent">
+                <div class="k" data-i18n="totalLoss">Total Loss</div>
+                <div class="v" id="plTotalLoss" style="color:var(--danger)">৳0</div>
+              </div>
+              <div class="pl-box">
+                <div class="k" data-i18n="netProfit">Net Profit</div>
+                <div class="v" id="plNet">৳0</div>
+              </div>
+              <div class="pl-box">
+                <div class="k" data-i18n="profitMargin">Profit Margin</div>
+                <div class="v" id="plMargin">0%</div>
+              </div>
+            </div>
+            <div class="pl-breakdown" id="plBreakdown"></div>
+          </div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><div class="card-title" data-i18n="plMonthly">Monthly Profit / Loss Comparison</div><div class="card-sub" data-i18n="plLast6">Last 6 months</div></div>
+          </div>
+          <div class="chart-box"><canvas id="plChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="card reveal">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div><div class="card-title" data-i18n="recentOrders">Recent Orders</div><div class="card-sub" data-i18n="recentOrdersSub">Latest customer orders in your shop</div></div>
+          <button class="btn btn-outline btn-sm" data-page-link="orders"><span data-i18n="viewAll">View All</span></button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th data-i18n="orderId">Order ID</th><th data-i18n="customer">Customer</th><th data-i18n="product">Product</th>
+              <th data-i18n="amount">Amount</th><th data-i18n="date">Date</th><th data-i18n="status">Status</th><th></th>
+            </tr></thead>
+            <tbody id="recentOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ORDERS ============ -->
+    <section class="page" id="page-orders">
+      <div class="page-head">
+        <div><h1 class="page-title" data-i18n="ordersTitle">Orders</h1><p class="page-sub" data-i18n="ordersSub">Track, search and update every customer order.</p></div>
+        <button class="btn btn-primary" data-open="order"><i data-lucide="plus"></i><span data-i18n="newOrder">New Order</span></button>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" id="orderSearch" data-i18n-ph="searchOrders" placeholder="Search by order ID or customer..." />
+        <select id="orderStatusFilter">
+          <option value="all" data-i18n="allStatuses">All Statuses</option>
+          <option value="pending" data-i18n="stPending">Pending</option>
+          <option value="processing" data-i18n="stProcessing">Processing</option>
+          <option value="delivered" data-i18n="stDelivered">Delivered</option>
+          <option value="cancelled" data-i18n="stCancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="orderSortDate"><i data-lucide="arrow-down-up"></i><span id="orderSortLabel" data-i18n="sortNewest">Newest first</span></button>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th class="sortable" id="sortOrdersDate" data-i18n="date">Date</th>
+              <th data-i18n="orderId">Order ID</th><th data-i18n="customer">Customer</th><th data-i18n="product">Product</th>
+              <th data-i18n="qty">Qty</th><th data-i18n="amount">Amount</th>
+              <th data-i18n="status">Status</th><th data-i18n="actions">Actions</th>
+            </tr></thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS ============ -->
+    <section class="page" id="page-products">
+      <div class="page-head">
+        <div><h1 class="page-title" data-i18n="productsTitle">Products</h1><p class="page-sub" data-i18n="productsSub">Manage your tea products, prices and availability.</p></div>
+        <button class="btn btn-primary" id="addProductBtn"><i data-lucide="plus"></i><span data-i18n="addProduct">Add Product</span></button>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" id="productSearch" data-i18n-ph="searchProducts" placeholder="Search products..." />
+        <select id="productStockFilter">
+          <option value="all" data-i18n="allProducts">All Products</option>
+          <option value="ok" data-i18n="inStock">In Stock</option>
+          <option value="low" data-i18n="lowStock">Low Stock</option>
+          <option value="out" data-i18n="outStock">Out of Stock</option>
+        </select>
+      </div>
+      <div class="prod-grid" id="prodGrid"></div>
+    </section>
+
+    <!-- ============ INVENTORY ============ -->
+    <section class="page" id="page-inventory">
+      <div class="page-head">
+        <div><h1 class="page-title" data-i18n="inventoryTitle">Inventory</h1><p class="page-sub" data-i18n="inventorySub">Monitor stock levels and update inventory in real time.</p></div>
+      </div>
+      <div class="inv-grid">
+        <div class="card inv-card reveal"><div class="inv-ic si-green2"><i data-lucide="boxes"></i></div><div><div class="inv-v" id="invTotalStock">0</div><div class="inv-k" data-i18n="totalStock">Total Stock (units)</div></div></div>
+        <div class="card inv-card reveal"><div class="inv-ic si-green"><i data-lucide="check-circle-2"></i></div><div><div class="inv-v" id="invAvail">0</div><div class="inv-k" data-i18n="availableStock">Available Stock (units)</div></div></div>
+        <div class="card inv-card reveal"><div class="inv-ic si-orange"><i data-lucide="alert-triangle"></i></div><div><div class="inv-v" id="invLow">0</div><div class="inv-k" data-i18n="lowStockItems">Low Stock Products</div></div></div>
+        <div class="card inv-card reveal"><div class="inv-ic si-orange" style="background:var(--danger-soft);color:var(--danger)"><i data-lucide="x-circle"></i></div><div><div class="inv-v" id="invOut">0</div><div class="inv-k" data-i18n="outStockItems">Out of Stock Products</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="card-title" data-i18n="stockLevels">Current Stock Levels</div><div class="card-sub" data-i18n="stockLevelsSub">Update stock quantities directly from this table</div></div></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th data-i18n="product">Product</th><th data-i18n="price">Price</th><th data-i18n="stockStatus">Stock Status</th>
+              <th data-i18n="unitsSold">Units Sold</th><th data-i18n="updateStock">Update Stock</th>
+            </tr></thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CUSTOMERS ============ -->
+    <section class="page" id="page-customers">
+      <div class="page-head">
+        <div><h1 class="page-title" data-i18n="customersTitle">Customers</h1><p class="page-sub" data-i18n="customersSub">Your valued tea lovers and their purchase history.</p></div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-green2"><i data-lucide="users"></i></div></div><div class="stat-label" data-i18n="totalCustomers">Total Customers</div><div class="stat-value" id="custTotal">0</div></div>
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-green"><i data-lucide="banknote"></i></div></div><div class="stat-label" data-i18n="lifetimeRevenue">Lifetime Customer Revenue</div><div class="stat-value" id="custRevenue">৳0</div></div>
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-blue"><i data-lucide="repeat"></i></div></div><div class="stat-label" data-i18n="avgSpend">Average Spend / Customer</div><div class="stat-value" id="custAvg">৳0</div></div>
+      </div>
+      <div class="toolbar"><input class="search-input" id="customerSearch" data-i18n-ph="searchCustomers" placeholder="Search customers..." /></div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th data-i18n="customer">Customer</th><th data-i18n="phone">Phone</th><th data-i18n="totalOrders">Total Orders</th>
+              <th data-i18n="totalSpent">Total Spent</th><th data-i18n="lastPurchase">Last Purchase</th><th data-i18n="actions">Actions</th>
+            </tr></thead>
+            <tbody id="custBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EXPENSES ============ -->
+    <section class="page" id="page-expenses">
+      <div class="page-head">
+        <div><h1 class="page-title" data-i18n="expensesTitle">Expenses</h1><p class="page-sub" data-i18n="expensesSub">All business costs feed directly into profit &amp; loss.</p></div>
+        <button class="btn btn-primary" id="addExpenseBtn"><i data-lucide="plus"></i><span data-i18n="addExpense">Add Expense</span></button>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-orange"><i data-lucide="calendar"></i></div></div><div class="stat-label" data-i18n="monthlyExpenses">This Month's Expenses</div><div class="stat-value" id="expMonth">৳0</div></div>
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-blue"><i data-lucide="trending-up"></i></div></div><div class="stat-label" data-i18n="totalExpenses">Total Expenses (All Time)</div><div class="stat-value" id="expTotal">৳0</div></div>
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-green2"><i data-lucide="list"></i></div></div><div class="stat-label" data-i18n="expenseEntries">Expense Entries</div><div class="stat-value" id="expCount">0</div></div>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" id="expenseSearch" data-i18n-ph="searchExpenses" placeholder="Search expenses..." />
+        <select id="expenseCatFilter">
+          <option value="all" data-i18n="allCategories">All Categories</option>
+          <option value="Tea Leaf Purchase" data-i18n="catTea">Tea Leaf Purchase</option>
+          <option value="Packaging" data-i18n="catPackaging">Packaging</option>
+          <option value="Delivery" data-i18n="catDelivery">Delivery</option>
+          <option value="Marketing" data-i18n="catMarketing">Marketing</option>
+          <option value="Employee Salary" data-i18n="catSalary">Employee Salary</option>
+          <option value="Electricity" data-i18n="catElectricity">Electricity</option>
+          <option value="Other" data-i18n="catOther">Other</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th data-i18n="date">Date</th><th data-i18n="expenseTitle">Expense Title</th><th data-i18n="category">Category</th>
+              <th data-i18n="amount">Amount</th><th data-i18n="actions">Actions</th>
+            </tr></thead>
+            <tbody id="expBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ANALYTICS ============ -->
+    <section class="page" id="page-analytics">
+      <div class="page-head">
+        <div><h1 class="page-title" data-i18n="analyticsTitle">Analytics</h1><p class="page-sub" data-i18n="analyticsSub">Deep insight into sales, products, customers and profit.</p></div>
+      </div>
+      <div class="stats-grid">
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-green"><i data-lucide="banknote"></i></div></div><div class="stat-label" data-i18n="totalRevenue">Total Revenue</div><div class="stat-value" id="anaRevenue">৳0</div></div>
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-blue"><i data-lucide="shopping-cart"></i></div></div><div class="stat-label" data-i18n="orderStatistics">Order Statistics</div><div class="stat-value" id="anaOrders">0</div></div>
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-green2"><i data-lucide="percent"></i></div></div><div class="stat-label" data-i18n="profitMargin">Profit Margin</div><div class="stat-value" id="anaMargin">0%</div></div>
+        <div class="card stat-card"><div class="stat-top"><div class="stat-icon si-orange"><i data-lucide="users"></i></div></div><div class="stat-label" data-i18n="avgOrderValue">Avg. Order Value</div><div class="stat-value" id="anaAov">৳0</div></div>
+      </div>
+      <div class="grid-ana">
+        <div class="card"><div class="card-head"><div><div class="card-title" data-i18n="salesOverview">Sales Overview</div><div class="card-sub" data-i18n="last30">Last 30 days</div></div></div><div class="chart-box"><canvas id="anaLine"></canvas></div></div>
+        <div class="card"><div class="card-head"><div><div class="card-title" data-i18n="revenueBreakdown">Revenue by Product</div><div class="card-sub" data-i18n="allTime">All time</div></div></div><div class="chart-box"><canvas id="anaBar"></canvas></div></div>
+        <div class="card"><div class="card-head"><div><div class="card-title" data-i18n="orderStats">Order Status Distribution</div><div class="card-sub" data-i18n="allTime">All time</div></div></div><div class="chart-box"><canvas id="anaPie"></canvas></div></div>
+        <div class="card"><div class="card-head"><div><div class="card-title" data-i18n="expenseBreakdown">Expense Breakdown</div><div class="card-sub" data-i18n="allTime">All time</div></div></div><div class="chart-box"><canvas id="anaDoughnut"></canvas></div></div>
+      </div>
+      <div class="card"><div class="card-head"><div><div class="card-title" data-i18n="custGrowth">Customer Growth</div><div class="card-sub" data-i18n="newCustMonthly">New customers per month</div></div></div><div class="chart-box"><canvas id="anaCust"></canvas></div></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <div><h1 class="page-title" data-i18n="settingsTitle">Settings</h1><p class="page-sub" data-i18n="settingsSub">Update your business profile and preferences.</p></div>
+      </div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title" data-i18n="bizInfo">Business Information</div></div></div>
+          <div class="card-pad">
+            <div class="form-grid">
+              <div class="field full"><label data-i18n="bizName">Business Name</label><input id="setBizName" /></div>
+              <div class="field full">
+                <label data-i18n="bizLogo">Business Logo</label>
+                <div class="logo-upload">
+                  <div class="logo-preview" id="logoPreview"><i data-lucide="leaf"></i></div>
+                  <input type="file" id="logoInput" accept="image/*" style="font-size:12px" />
+                </div>
+                <div class="hint" data-i18n="logoHint">Choose a square image for the best result.</div>
+              </div>
+              <div class="field"><label data-i18n="ownerName">Owner Name</label><input id="setOwner" /></div>
+              <div class="field"><label data-i18n="contactNo">Contact Number</label><input id="setPhone" /></div>
+              <div class="field full"><label data-i18n="email">Email</label><input id="setEmail" type="email" /></div>
+              <div class="field full"><label data-i18n="bizAddress">Business Address</label><textarea id="setAddress" rows="2"></textarea></div>
+              <div class="field"><label data-i18n="currency">Currency</label><input value="BDT (৳)" disabled /></div>
+              <div class="field"><label data-i18n="language">Language Preference</label><select id="setLang"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+              <div class="field"><label data-i18n="theme">Theme Preference</label><select id="setTheme"><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select></div>
+            </div>
+            <div style="margin-top:18px"><button class="btn btn-primary" id="saveSettings"><i data-lucide="save"></i><span data-i18n="saveChanges">Save Changes</span></button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title" data-i18n="dataNote">About Your Data</div></div></div>
+          <div class="card-pad">
+            <p style="color:var(--muted);font-size:13.5px" data-i18n="dataNoteBody">This dashboard ships with realistic demo data so you can explore every feature. All the orders, products, customers and expenses you create or edit are your real business records and are saved automatically in this browser, staying available after refresh. Demo data and your records are kept separately.</p>
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" id="resetDemoBtn"><i data-lucide="rotate-ccw"></i><span data-i18n="resetDemo">Restore Demo Data</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ Modals ============ -->
+<div class="modal-backdrop" id="modalOrder">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" data-i18n="newOrder">New Order</div><button class="sm-btn" data-close><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label data-i18n="customer">Customer</label><select id="orderCust"></select></div>
+        <div class="field full"><label data-i18n="product">Product</label><select id="orderProd"></select></div>
+        <div class="field"><label data-i18n="qty">Quantity (KG / units)</label><input id="orderQty" type="number" min="1" value="1" /></div>
+        <div class="field"><label data-i18n="amount">Amount</label><input id="orderAmount" disabled /></div>
+        <div class="field"><label data-i18n="date">Date</label><input id="orderDate" type="date" /></div>
+        <div class="field"><label data-i18n="status">Status</label><select id="orderStatus"><option value="pending" data-i18n="stPending">Pending</option><option value="processing" data-i18n="stProcessing">Processing</option><option value="delivered" data-i18n="stDelivered">Delivered</option></select></div>
+        <div class="hint full" id="orderStockHint"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="saveOrderBtn" data-i18n="placeOrder">Place Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalOrderDetails">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="odTitle">Order</div><button class="sm-btn" data-close><i data-lucide="x"></i></button></div>
+    <div class="modal-body"><div class="detail-list" id="odDetails"></div>
+      <div class="field" style="margin-top:16px"><label data-i18n="updateStatus">Update Status</label><select id="odStatusSelect"></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="odDelete" data-i18n="delete">Delete</button>
+      <button class="btn btn-primary" id="odSave" data-i18n="updateOrder">Update Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalProduct">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="prodModalTitle" data-i18n="addProduct">Add Product</div><button class="sm-btn" data-close><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label data-i18n="productName">Product Name</label><input id="pName" /></div>
+        <div class="field"><label data-i18n="size">Size</label><input id="pSize" placeholder="250g" /></div>
+        <div class="field"><label data-i18n="price">Price (৳)</label><input id="pPrice" type="number" min="0" /></div>
+        <div class="field"><label data-i18n="stock">Stock (units)</label><input id="pStock" type="number" min="0" /></div>
+        <div class="field"><label data-i18n="type">Type</label><select id="pType">
+          <option value="black" data-i18n="typeBlack">Black Tea</option>
+          <option value="green" data-i18n="typeGreen">Green Tea</option>
+          <option value="masala" data-i18n="typeMasala">Masala Chai</option>
+          <option value="special" data-i18n="typeSpecial">Special Blend</option>
+          <option value="herbal" data-i18n="typeHerbal">Herbal Tea</option>
+        </select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="saveProductBtn" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalProductDetails">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" data-i18n="productDetails">Product Details</div><button class="sm-btn" data-close><i data-lucide="x"></i></button></div>
+    <div class="modal-body"><div class="detail-list" id="pdDetails"></div></div>
+    <div class="modal-foot"><button class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalExpense">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="expModalTitle" data-i18n="addExpense">Add Expense</div><button class="sm-btn" data-close><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label data-i18n="expenseTitle">Expense Title</label><input id="eTitle" /></div>
+        <div class="field"><label data-i18n="category">Category</label><select id="eCat">
+          <option value="Tea Leaf Purchase" data-i18n="catTea">Tea Leaf Purchase</option>
+          <option value="Packaging" data-i18n="catPackaging">Packaging</option>
+          <option value="Delivery" data-i18n="catDelivery">Delivery</option>
+          <option value="Marketing" data-i18n="catMarketing">Marketing</option>
+          <option value="Employee Salary" data-i18n="catSalary">Employee Salary</option>
+          <option value="Electricity" data-i18n="catElectricity">Electricity</option>
+          <option value="Other" data-i18n="catOther">Other</option>
+        </select></div>
+        <div class="field"><label data-i18n="amount">Amount (৳)</label><input id="eAmount" type="number" min="0" /></div>
+        <div class="field full"><label data-i18n="date">Date</label><input id="eDate" type="date" /></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="saveExpenseBtn" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalCustomer">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="cmTitle">Customer</div><button class="sm-btn" data-close><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="detail-list" id="cmDetails"></div>
+      <div style="margin-top:14px;font-weight:700;font-size:13.5px" data-i18n="purchaseHistory">Purchase History</div>
+      <div class="cust-history" id="cmHistory"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalConfirm">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head"><div class="modal-title" data-i18n="confirmDelete">Are you sure?</div><button class="sm-btn" data-close><i data-lucide="x"></i></button></div>
+    <div class="modal-body"><p id="confirmMsg" style="color:var(--muted)"></p></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close data-i18n="cancel">Cancel</button>
+      <button class="btn btn-danger" id="confirmYes" data-i18n="delete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ===================== i18n ===================== */
+const I18N = {
+  en:{
+    brandTag:"Tea Business Management",
+    navDashboard:"Dashboard",navOrders:"Orders",navProducts:"Products",navInventory:"Inventory",
+    navCustomers:"Customers",navExpenses:"Expenses",navAnalytics:"Analytics",navSettings:"Settings",
+    allSaved:"All data saved locally",searchPh:"Search orders or products...",
+    ownerRole:"Business Owner",notifications:"Notifications",markAllRead:"Mark all as read",
+    dashHello:"Dashboard Overview",dashSub:"Here is what is happening in your tea business today.",
+    newOrder:"New Order",todaySales:"Today's Sales",totalOrders:"Total Orders",newCustomers:"New Customers",
+    pendingOrders:"Pending Orders",needsAction:"Needs action",salesAnalytics:"Sales Analytics",
+    salesCompare:"Comparing with previous period",r7:"Last 7 Days",r30:"Last 30 Days",r90:"Last 90 Days",r365:"This Year",
+    monthlySales:"Monthly Sales",lowStockAlerts:"Low Stock Alerts",lowStockSub:"Products running out of stock",manage:"Manage",
+    plTitle:"Business Profit & Loss",plSummary:"Profit & Loss Summary",plAllTime:"All-time business figures",
+    totalProfit:"Total Profit",totalLoss:"Total Loss",netProfit:"Net Profit",profitMargin:"Profit Margin",
+    totalRevenue:"Total Revenue",totalExpenses:"Total Expenses",deliveryExpenses:"Delivery Expenses",
+    packagingExpenses:"Packaging Expenses",marketingExpenses:"Marketing Expenses",otherExpenses:"Other Expenses",
+    teaExpenses:"Tea Leaf Purchase",salaryExpenses:"Employee Salary",electricityExpenses:"Electricity",
+    plMonthly:"Monthly Profit / Loss Comparison",plLast6:"Last 6 months",manageExpenses:"Manage Expenses",
+    recentOrders:"Recent Orders",recentOrdersSub:"Latest customer orders in your shop",viewAll:"View All",
+    orderId:"Order ID",customer:"Customer",product:"Product",amount:"Amount",date:"Date",status:"Status",
+    qty:"Qty",actions:"Actions",ordersTitle:"Orders",ordersSub:"Track, search and update every customer order.",
+    searchOrders:"Search by order ID or customer...",allStatuses:"All Statuses",sortNewest:"Newest first",sortOldest:"Oldest first",
+    stPending:"Pending",stProcessing:"Processing",stDelivered:"Delivered",stCancelled:"Cancelled",
+    productsTitle:"Products",productsSub:"Manage your tea products, prices and availability.",
+    addProduct:"Add Product",editProduct:"Edit Product",searchProducts:"Search products...",allProducts:"All Products",
+    inStock:"In Stock",lowStock:"Low Stock",outStock:"Out of Stock",unitsSold:"Units Sold",stock:"Stock",
+    productName:"Product Name",size:"Size",price:"Price",type:"Type",typeBlack:"Black Tea",typeGreen:"Green Tea",
+    typeMasala:"Masala Chai",typeSpecial:"Special Blend",typeHerbal:"Herbal Tea",productDetails:"Product Details",close:"Close",
+    inventoryTitle:"Inventory",inventorySub:"Monitor stock levels and update inventory in real time.",
+    totalStock:"Total Stock (units)",availableStock:"Available Stock (units)",lowStockItems:"Low Stock Products",
+    outStockItems:"Out of Stock Products",stockLevels:"Current Stock Levels",stockLevelsSub:"Update stock quantities directly from this table",
+    stockStatus:"Stock Status",updateStock:"Update Stock",sufficient:"Sufficient",save:"Save",
+    customersTitle:"Customers",customersSub:"Your valued tea lovers and their purchase history.",
+    totalCustomers:"Total Customers",lifetimeRevenue:"Lifetime Customer Revenue",avgSpend:"Average Spend / Customer",
+    searchCustomers:"Search customers...",phone:"Phone",totalSpent:"Total Spent",lastPurchase:"Last Purchase",
+    viewProfile:"View Profile",purchaseHistory:"Purchase History",joined:"Joined",neverBought:"No purchases yet",
+    expensesTitle:"Expenses",expensesSub:"All business costs feed directly into profit & loss.",
+    addExpense:"Add Expense",editExpense:"Edit Expense",monthlyExpenses:"This Month's Expenses",
+    totalExpensesLbl:"Total Expenses (All Time)",expenseEntries:"Expense Entries",searchExpenses:"Search expenses...",
+    allCategories:"All Categories",catTea:"Tea Leaf Purchase",catPackaging:"Packaging",catDelivery:"Delivery",
+    catMarketing:"Marketing",catSalary:"Employee Salary",catElectricity:"Electricity",catOther:"Other",
+    expenseTitle:"Expense Title",category:"Category",
+    analyticsTitle:"Analytics",analyticsSub:"Deep insight into sales, products, customers and profit.",
+    orderStatistics:"Order Statistics",avgOrderValue:"Avg. Order Value",salesOverview:"Sales Overview",
+    last30:"Last 30 days",revenueBreakdown:"Revenue by Product",allTime:"All time",orderStats:"Order Status Distribution",
+    expenseBreakdown:"Expense Breakdown",custGrowth:"Customer Growth",newCustMonthly:"New customers per month",
+    settingsTitle:"Settings",settingsSub:"Update your business profile and preferences.",
+    bizInfo:"Business Information",bizName:"Business Name",bizLogo:"Business Logo",logoHint:"Choose a square image for the best result.",
+    ownerName:"Owner Name",contactNo:"Contact Number",email:"Email",bizAddress:"Business Address",
+    currency:"Currency",language:"Language Preference",theme:"Theme Preference",light:"Light",dark:"Dark",
+    saveChanges:"Save Changes",dataNote:"About Your Data",
+    dataNoteBody:"This dashboard ships with realistic demo data so you can explore every feature. All the orders, products, customers and expenses you create or edit are your real business records and are saved automatically in this browser, staying available after refresh. Demo data and your records are kept separately.",
+    resetDemo:"Restore Demo Data",cancel:"Cancel",delete:"Delete",confirmDelete:"Are you sure?",
+    updateStatus:"Update Status",updateOrder:"Update Order",placeOrder:"Place Order",
+    toastOrderAdded:"Order placed successfully",toastOrderUpdated:"Order updated",toastOrderDeleted:"Order deleted",
+    toastProductSaved:"Product saved",toastProductDeleted:"Product deleted",toastExpenseSaved:"Expense saved",
+    toastExpenseDeleted:"Expense deleted",toastStockUpdated:"Stock updated",toastSettingsSaved:"Settings saved",
+    toastStatusUpdated:"Order status updated",confirmDelOrder:"This order will be permanently deleted.",
+    confirmDelProduct:"This product will be permanently deleted.",confirmDelExpense:"This expense will be permanently deleted.",
+    outOfStockMsg:"This product is out of stock",notEnoughStock:"Only {n} units left in stock",
+    noResults:"No results found",searchOrdersLbl:"Orders",searchProductsLbl:"Products",
+    lowNotif:"{p} is low on stock ({n} units left)",outNotif:"{p} is out of stock",pendingNotif:"{n} orders are waiting to be processed",
+    noNotifs:"You are all caught up!",kgUnit:"KG",left:"left",
+    week:"Week",salesTrendUp:"Sales are up {n}% vs previous period",salesTrendDown:"Sales are down {n}% vs previous period",
+    demoBadge:"Demo data restored"
+  },
+  bn:{
+    brandTag:"চা ব্যবসা ব্যবস্থাপনা",
+    navDashboard:"ড্যাশবোর্ড",navOrders:"অর্ডার",navProducts:"পণ্য",navInventory:"মজুদ",
+    navCustomers:"কাস্টমার",navExpenses:"খরচ",navAnalytics:"বিশ্লেষণ",navSettings:"সেটিংস",
+    allSaved:"সব তথ্য সংরক্ষিত",searchPh:"অর্ডার বা পণ্য খুঁজুন...",
+    ownerRole:"ব্যবসার মালিক",notifications:"নোটিফিকেশন",markAllRead:"সব পড়া হয়েছে",
+    dashHello:"ড্যাশবোর্ড সারসংক্ষেপ",dashSub:"আপনার চা ব্যবসায় আজ কী ঘটছে তা এখানে দেখুন।",
+    newOrder:"নতুন অর্ডার",todaySales:"আজকের বিক্রয়",totalOrders:"মোট অর্ডার",newCustomers:"নতুন কাস্টমার",
+    pendingOrders:"অপেক্ষমাণ অর্ডার",needsAction:"প্রয়োজন মনোযোগ",salesAnalytics:"বিক্রয় বিশ্লেষণ",
+    salesCompare:"পূর্ববর্তী সময়ের সাথে তুলনা",r7:"গত ৭ দিন",r30:"গত ৩০ দিন",r90:"গত ৯০ দিন",r365:"এই বছর",
+    monthlySales:"মাসিক বিক্রয়",lowStockAlerts:"কম স্টক সতর্কতা",lowStockSub:"যেসব পণ্যের স্টক শেষ হওয়ার পথে",manage:"ব্যবস্থাপনা",
+    plTitle:"ব্যবসার লাভ ও ক্ষতি",plSummary:"লাভ-ক্ষতির সারসংক্ষেপ",plAllTime:"সমস্ত সময়ের হিসাব",
+    totalProfit:"মোট লাভ",totalLoss:"মোট ক্ষতি",netProfit:"নিট লাভ",profitMargin:"লাভের হার",
+    totalRevenue:"মোট আয়",totalExpenses:"মোট খরচ",deliveryExpenses:"ডেলিভারি খরচ",
+    packagingExpenses:"প্যাকেজিং খরচ",marketingExpenses:"মার্কেটিং খরচ",otherExpenses:"অন্যান্য খরচ",
+    teaExpenses:"চা পাতা ক্রয়",salaryExpenses:"কর্মচারীর বেতন",electricityExpenses:"বিদ্যুৎ খরচ",
+    plMonthly:"মাসিক লাভ / ক্ষতির তুলনা",plLast6:"গত ৬ মাস",manageExpenses:"খরচ ব্যবস্থাপনা",
+    recentOrders:"সাম্প্রতিক অর্ডার",recentOrdersSub:"আপনার দোকানের সর্বশেষ কাস্টমার অর্ডার",viewAll:"সব দেখুন",
+    orderId:"অর্ডার আইডি",customer:"কাস্টমার",product:"পণ্য",amount:"মূল্য",date:"তারিখ",status:"অবস্থা",
+    qty:"পরিমাণ",actions:"কার্যক্রম",ordersTitle:"অর্ডার",ordersSub:"প্রতিটি কাস্টমার অর্ডার ট্র্যাক, সার্চ ও আপডেট করুন।",
+    searchOrders:"অর্ডার আইডি বা কাস্টমার দিয়ে খুঁজুন...",allStatuses:"সব অবস্থা",sortNewest:"নতুন আগে",sortOldest:"পুরনো আগে",
+    stPending:"অপেক্ষমাণ",stProcessing:"প্রক্রিয়াধীন",stDelivered:"সম্পন্ন",stCancelled:"বাতিল",
+    productsTitle:"পণ্য",productsSub:"আপনার চা পণ্য, মূল্য ও প্রাপ্যতা পরিচালনা করুন।",
+    addProduct:"পণ্য যোগ করুন",editProduct:"পণ্য সম্পাদনা",searchProducts:"পণ্য খুঁজুন...",allProducts:"সব পণ্য",
+    inStock:"স্টক আছে",lowStock:"কম স্টক",outStock:"স্টক শেষ",unitsSold:"বিক্রিত ইউনিট",stock:"স্টক",
+    productName:"পণ্যের নাম",size:"আকার",price:"মূল্য",type:"ধরন",typeBlack:"কালো চা",typeGreen:"সবুজ চা",
+    typeMasala:"মসলা চা",typeSpecial:"বিশেষ মিশ্রণ",typeHerbal:"হারবাল চা",productDetails:"পণ্যের বিবরণ",close:"বন্ধ",
+    inventoryTitle:"মজুদ",inventorySub:"স্টক পর্যায় নিরীক্ষণ এবং রিয়েল টাইমে আপডেট করুন।",
+    totalStock:"মোট স্টক (ইউনিট)",availableStock:"প্রাপ্য স্টক (ইউনিট)",lowStockItems:"কম স্টকের পণ্য",
+    outStockItems:"স্টক শেষের পণ্য",stockLevels:"বর্তমান স্টক পর্যায়",stockLevelsSub:"এই টেবিল থেকেই স্টক পরিমাণ আপডেট করুন",
+    stockStatus:"স্টক অবস্থা",updateStock:"স্টক আপডেট",sufficient:"পর্যাপ্ত",save:"সংরক্ষণ",
+    customersTitle:"কাস্টমার",customersSub:"আপনার প্রিয় চা-প্রেমী কাস্টমার ও তাদের ক্রয় ইতিহাস।",
+    totalCustomers:"মোট কাস্টমার",lifetimeRevenue:"সর্বমোট কাস্টমার আয়",avgSpend:"গড় খরচ / কাস্টমার",
+    searchCustomers:"কাস্টমার খুঁজুন...",phone:"ফোন",totalSpent:"মোট খরচ",lastPurchase:"সর্বশেষ ক্রয়",
+    viewProfile:"প্রোফাইল দেখুন",purchaseHistory:"ক্রয় ইতিহাস",joined:"যোগদান",neverBought:"এখনো কোনো ক্রয় নেই",
+    expensesTitle:"খরচ",expensesSub:"সব ব্যবসায়িক খরচ সরাসরি লাভ-ক্ষতিতে গণনা হয়।",
+    addExpense:"খরচ যোগ করুন",editExpense:"খরচ সম্পাদনা",monthlyExpenses:"এই মাসের খরচ",
+    totalExpensesLbl:"মোট খরচ (সর্বমোট)",expenseEntries:"খরচের এন্ট্রি",searchExpenses:"খরচ খুঁজুন...",
+    allCategories:"সব ক্যাটাগরি",catTea:"চা পাতা ক্রয়",catPackaging:"প্যাকেজিং",catDelivery:"ডেলিভারি",
+    catMarketing:"মার্কেটিং",catSalary:"কর্মচারীর বেতন",catElectricity:"বিদ্যুৎ",catOther:"অন্যান্য",
+    expenseTitle:"খরচের বিবরণ",category:"ক্যাটাগরি",
+    analyticsTitle:"বিশ্লেষণ",analyticsSub:"বিক্রয়, পণ্য, কাস্টমার ও লাভের গভীর বিশ্লেষণ।",
+    orderStatistics:"অর্ডার পরিসংখ্যান",avgOrderValue:"গড় অর্ডার মূল্য",salesOverview:"বিক্রয় চিত্র",
+    last30:"গত ৩০ দিন",revenueBreakdown:"পণ্যভিত্তিক আয়",allTime:"সর্বমোট",orderStats:"অর্ডার অবস্থা বণ্টন",
+    expenseBreakdown:"খরচের বণ্টন",custGrowth:"কাস্টমার বৃদ্ধি",newCustMonthly:"প্রতি মাসে নতুন কাস্টমার",
+    settingsTitle:"সেটিংস",settingsSub:"আপনার ব্যবসার প্রোফাইল ও পছন্দ হালনাগাদ করুন।",
+    bizInfo:"ব্যবসার তথ্য",bizName:"ব্যবসার নাম",bizLogo:"ব্যবসার লোগো",logoHint:"সর্বোত্তম ফলাফলের জন্য বর্গাকার ছবি দিন।",
+    ownerName:"মালিকের নাম",contactNo:"যোগাযোগ নম্বর",email:"ইমেইল",bizAddress:"ব্যবসার ঠিকানা",
+    currency:"মুদ্রা",language:"ভাষা পছন্দ",theme:"থিম পছন্দ",light:"লাইট",dark:"ডার্ক",
+    saveChanges:"সংরক্ষণ করুন",dataNote:"আপনার তথ্য সম্পর্কে",
+    dataNoteBody:"এই ড্যাশবোর্ডে বাস্তবসম্মত ডেমো তথ্য রয়েছে যাতে আপনি সব ফিচার ঘুরে দেখতে পারেন। আপনার তৈরি বা সম্পাদিত অর্ডার, পণ্য, কাস্টমার ও খরচ আপনার প্রকৃত ব্যবসায়িক রেকর্ড — এগুলো স্বয়ংক্রিয়ভাবে এই ব্রাউজারে সংরক্ষিত থাকে এবং রিফ্রেশের পরেও হারায় না।",
+    resetDemo:"ডেমো ডেটা ফিরিয়ে আনুন",cancel:"বাতিল",delete:"মুছুন",confirmDelete:"আপনি কি নিশ্চিত?",
+    updateStatus:"অবস্থা আপডেট",updateOrder:"অর্ডার আপডেট",placeOrder:"অর্ডার দিন",
+    toastOrderAdded:"অর্ডার সফলভাবে হয়েছে",toastOrderUpdated:"অর্ডার আপডেট হয়েছে",toastOrderDeleted:"অর্ডার মুছে ফেলা হয়েছে",
+    toastProductSaved:"পণ্য সংরক্ষিত হয়েছে",toastProductDeleted:"পণ্য মুছে ফেলা হয়েছে",toastExpenseSaved:"খরচ সংরক্ষিত হয়েছে",
+    toastExpenseDeleted:"খরচ মুছে ফেলা হয়েছে",toastStockUpdated:"স্টক আপডেট হয়েছে",toastSettingsSaved:"সেটিংস সংরক্ষিত হয়েছে",
+    toastStatusUpdated:"অর্ডারের অবস্থা আপডেট হয়েছে",confirmDelOrder:"এই অর্ডারটি স্থায়ীভাবে মুছে যাবে।",
+    confirmDelProduct:"এই পণ্যটি স্থায়ীভাবে মুছে যাবে।",confirmDelExpense:"এই খরচটি স্থায়ীভাবে মুছে যাবে।",
+    outOfStockMsg:"এই পণ্যটির স্টক শেষ",notEnoughStock:"স্টকে মাত্র {n} ইউনিট আছে",
+    noResults:"কোনো ফলাফল পাওয়া যায়নি",searchOrdersLbl:"অর্ডার",searchProductsLbl:"পণ্য",
+    lowNotif:"{p} এর স্টক কম ({n} ইউনিট বাকি)",outNotif:"{p} এর স্টক শেষ",pendingNotif:"{n}টি অর্ডার প্রক্রিয়া করার অপেক্ষায়",
+    noNotifs:"সবকিছু ঠিক আছে!",kgUnit:"কেজি",left:"বাকি",
+    week:"সপ্তাহ",salesTrendUp:"পূর্ববর্তী সময়ের তুলনায় বিক্রয় {n}% বেশি",salesTrendDown:"পূর্ববর্তী সময়ের তুলনায় বিক্রয় {n}% কম",
+    demoBadge:"ডেমো ডেটা ফিরে এসেছে"
+  }
+};
+let lang = localStorage.getItem('ps_lang') || 'en';
+function t(key,vars){
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if(vars) for(const k in vars) s = s.replace('{'+k+'}',vars[k]);
+  return s;
+}
+
+/* ===================== Demo data ===================== */
+const DATA_KEY='ps_business_data_v1';
+const SET_KEY='ps_settings_v1';
+const LOW_THRESHOLD=10;
+
+function seedData(){
+  const products=[
+    {id:'p1',name:'Premium Black Tea',size:'250g',price:200,stock:8,sold:342,type:'black'},
+    {id:'p2',name:'Premium Black Tea',size:'500g',price:380,stock:5,sold:214,type:'black'},
+    {id:'p3',name:'Premium Black Tea',size:'1kg',price:700,stock:2,sold:128,type:'black'},
+    {id:'p4',name:'Green Tea',size:'250g',price:220,stock:42,sold:96,type:'green'},
+    {id:'p5',name:'Green Tea',size:'500g',price:420,stock:25,sold:63,type:'green'},
+    {id:'p6',name:'Masala Chai Blend',size:'250g',price:240,stock:18,sold:87,type:'masala'},
+    {id:'p7',name:'Special Bengali Blend',size:'1kg',price:850,stock:11,sold:51,type:'special'},
+    {id:'p8',name:'Tulsi Herbal Tea',size:'200g',price:260,stock:0,sold:34,type:'herbal'}
+  ];
+  const customers=[
+    {id:'c1',name:'Rahim Ahmed',phone:'01712-345678',joined:'2026-08-14'},
+    {id:'c2',name:'Fatema Begum',phone:'01815-992210',joined:'2026-06-02'},
+    {id:'c3',name:'Kamal Hossain',phone:'01614-887733',joined:'2026-09-21'},
+    {id:'c4',name:'Nusrat Jahan',phone:'01919-224466',joined:'2026-11-05'},
+    {id:'c5',name:'Abdul Karim',phone:'01311-556677',joined:'2026-10-12'},
+    {id:'c6',name:'Shirin Akter',phone:'01722-118899',joined:'2026-11-18'},
+    {id:'c7',name:'Mizanur Rahman',phone:'01888-334455',joined:'2026-07-30'},
+    {id:'c8',name:'Tanvir Islam',phone:'01677-990011',joined:'2026-11-22'}
+  ];
+  const orders=[];let oid=1024;
+  const today=new Date('2026-11-27');
+  const statuses=['delivered','delivered','delivered','processing','pending','cancelled'];
+  // Fixed flagship example orders today
+  orders.push({id:'PS-'+(oid++),customerId:'c1',productId:'p3',qty:2,amount:1400,date:'2026-11-27',status:'delivered'});
+  orders.push({id:'PS-'+(oid++),customerId:'c4',productId:'p1',qty:3,amount:600,date:'2026-11-27',status:'processing'});
+  orders.push({id:'PS-'+(oid++),customerId:'c6',productId:'p2',qty:1,amount:380,date:'2026-11-27',status:'pending'});
+  for(let d=1;d<=118;d++){
+    const day=new Date(today);day.setDate(day.getDate()-d);
+    const iso=day.toISOString().slice(0,10);
+    const n=1+Math.floor(Math.random()*5);
+    for(let i=0;i<n;i++){
+      const p=products[Math.floor(Math.random()*products.length)];
+      const qty=1+Math.floor(Math.random()*3);
+      orders.push({id:'PS-'+(oid++),customerId:customers[Math.floor(Math.random()*customers.length)].id,
+        productId:p.id,qty,amount:p.price*qty,isoKey:1,date:iso,
+        status:statuses[Math.floor(Math.random()*statuses.length)]});
+    }
+  }
+  const expenses=[];let eid=1;
+  const cats=['Tea Leaf Purchase','Packaging','Delivery','Marketing','Employee Salary','Electricity','Other'];
+  for(let m=0;m<6;m++){
+    const base=new Date('2026-11-15');base.setMonth(base.getMonth()-m);
+    const y=base.getFullYear(),mo=base.getMonth();
+    const mk=(dd,title,cat,amt)=>({id:'e'+(eid++),title,category:cat,amount:amt,date:`${y}-${String(mo+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`});
+    expenses.push(
+      mk(3,'Monthly tea leaf purchase from Sylhet garden','Tea Leaf Purchase',24000+Math.floor(Math.random()*6000)),
+      mk(5,'Pouches, jars and boxes','Packaging',3200+Math.floor(Math.random()*1400)),
+      mk(8,'Courier and delivery charges','Delivery',2100+Math.floor(Math.random()*900)),
+      mk(10,'Facebook ads and promotion','Marketing',1500+Math.floor(Math.random()*1200)),
+      mk(12,'Staff salary','Employee Salary',9000),
+      mk(15,'Electricity bill','Electricity',1100+Math.floor(Math.random()*500)),
+      mk(20,'Shop maintenance and misc','Other',600+Math.floor(Math.random()*400))
+    );
+  }
+  return {products,customers,orders,expenses,demo:true};
+}
+
+function loadData(){
+  try{const raw=localStorage.getItem(DATA_KEY);if(raw)return JSON.parse(raw);}catch(e){}
+  const d=seedData();saveData(d);return d;
+}
+function saveData(d){localStorage.setItem(DATA_KEY,JSON.stringify(d));}
+let state=loadData();
+
+let settings=JSON.parse(localStorage.getItem(SET_KEY)||'null')||{
+  bizName:'PINIK SIP',owner:'Samin',phone:'+880 1712-000000',email:'hello@piniksip.com',
+  address:'Shop 12, New Market Road, Sylhet, Bangladesh',logo:null
+};
+function saveSettings(){localStorage.setItem(SET_KEY,JSON.stringify(settings));}
+
+/* ===================== helpers ===================== */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const fmt=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+function fmtDate(iso){const d=new Date(iso);return d.toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function custName(id){const c=state.customers.find(c=>c.id===id);return c?c.name:'—';}
+function prodOf(id){return state.products.find(p=>p.id===id);}
+function prodLabel(p){return p?(p.name+' – '+p.size):'—';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function refreshIcons(){if(window.lucide)lucide.createIcons();}
+function stockClass(p){return p.stock===0?'stock-out':(p.stock<=LOW_THRESHOLD?'stock-low':'stock-ok');}
+function stockKey(p){return p.stock===0?'outStock':(p.stock<=LOW_THRESHOLD?'lowStock':'inStock');}
+function toast(msg,type){
+  const el=document.createElement('div');el.className='toast'+(type?' '+type:'');
+  const icon=type==='error'?'x-circle':(type==='warn'?'alert-triangle':'check-circle-2');
+  el.innerHTML=`<i data-lucide="${icon}"></i><span>${esc(msg)}</span>`;
+  $('#toastWrap').appendChild(el);refreshIcons();
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);},2800);
+}
+
+/* ===================== calculations ===================== */
+function validOrders(){return state.orders.filter(o=>o.status!=='cancelled');}
+function ordersInRange(days,endIso){return validOrders().filter(o=>o.date<=endIso&&o.date>isoOffset(days,endIso));}
+function isoOffset(days,endIso){const d=new Date(endIso);d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);}
+function sumOrders(orders){return orders.reduce((s,o)=>s+o.amount,0);}
+function totalRevenue(){return sumOrders(validOrders());}
+function totalExpenses(){return state.expenses.reduce((s,e)=>s+e.amount,0);}
+function expensesByCat(){const m={};state.expenses.forEach(e=>{m[e.category]=(m[e.category]||0)+e.amount;});return m;}
+function custStats(id){const os=validOrders().filter(o=>o.customerId===id);return{count:os.length,spent:sumOrders(os),last:os.map(o=>o.date).sort().pop()||null};}
+function monthKey(iso){return iso.slice(0,7);}
+function monthlyPL(){
+  const rev={},exp={};
+  validOrders().forEach(o=>{const m=monthKey(o.date);rev[m]=(rev[m]||0)+o.amount;});
+  state.expenses.forEach(e=>{const m=monthKey(e.date);exp[m]=(exp[m]||0)+e.amount;});
+  const months=new Set([...Object.keys(rev),...Object.keys(exp)]);
+  return [...months].sort().map(m=>({m,rev:rev[m]||0,exp:exp[m]||0,pl:(rev[m]||0)-(exp[m]||0)}));
+}
+
+/* ===================== navigation ===================== */
+let currentPage='dashboard';
+function switchPage(page){
+  currentPage=page;
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  const el=$('#page-'+page);if(el){el.classList.remove('active');void el.offsetWidth;el.classList.add('active');}
+  $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  closeSidebar();
+  observeReveals();
+  renderPageCharts(page);
+  if(page==='dashboard')animateStats();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('.nav-item');if(b)switchPage(b.dataset.page);});
+document.addEventListener('click',e=>{const l=e.target.closest('[data-page-link]');if(l)switchPage(l.dataset.pageLink);});
+
+/* sidebar mobile */
+const sidebar=$('#sidebar'),overlay=$('#overlay');
+function closeSidebar(){sidebar.classList.remove('open');overlay.classList.remove('show');}
+$('#hamburger').addEventListener('click',()=>{sidebar.classList.toggle('open');overlay.classList.toggle('show');});
+overlay.addEventListener('click',closeSidebar);
+
+/* ===================== theme & language ===================== */
+let theme=localStorage.getItem('ps_theme')||'light';
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',theme);
+  const ic=$('#themeIcon');
+  ic.setAttribute('data-lucide',theme==='dark'?'sun':'moon');
+  const parent=ic.parentElement;ic.remove();
+  const ni=document.createElement('i');ni.id='themeIcon';ni.setAttribute('data-lucide',theme==='dark'?'sun':'moon');
+  parent.appendChild(ni);refreshIcons();
+}
+$('#themeBtn').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('ps_theme',theme);applyTheme();rebuildAllCharts();});
+function applyLang(){
+  document.documentElement.setAttribute('lang',lang);
+  $('#langLabel').textContent=lang==='en'?'বাংলা':'English';
+  $$('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  $$('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh);});
+  $('#orderSortLabel').textContent=t(sortNewest?'sortNewest':'sortOldest');
+  renderAll();
+}
+$('#langBtn').addEventListener('click',()=>{lang=lang==='en'?'bn':'en';localStorage.setItem('ps_lang',lang);applyLang();rebuildAllCharts();});
+
+/* ===================== stats & dashboard ===================== */
+function animateValue(el,target,prefix,decimals){
+  const dur=900,start=performance.now();
+  function step(now){
+    const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3),v=target*e;
+    el.textContent=(prefix||'')+Math.round(v).toLocaleString('en-IN')+(decimals?'':'');
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function pctTrend(nowEl,pct,up){
+  const el=$(nowEl);el.className='trend '+(up?'up':'down');
+  el.innerHTML=`<i data-lucide="${up?'trending-up':'trending-down'}"></i><span>${up?'+':''}${pct}%</span>`;
+  refreshIcons();
+}
+function animateStats(){
+  const today=todayISO(),yest=isoOffset(1,today);
+  const todaySales=sumOrders(validOrders().filter(o=>o.date===today));
+  const yestSales=sumOrders(validOrders().filter(o=>o.date===yest));
+  animateValue($('#statTodaySales'),todaySales,'৳');
+  const salesPct=yestSales?Math.round((todaySales-yestSales)/yestSales*100):100;
+  pctTrend('#statTodayTrend',Math.abs(salesPct),salesPct>=0);
+
+  const last30=ordersInRange(30,today),prev30=ordersInRange(60,isoOffset(30,today));
+  animateValue($('#statTotalOrders'),state.orders.length);
+  const ordPct=prev30.length?Math.round((last30.length-prev30.length)/prev30.length*100):100;
+  pctTrend('#statOrdersTrend',Math.abs(ordPct),ordPct>=0);
+
+  const d30=isoOffset(30,today),d60=isoOffset(60,today);
+  const newC=state.customers.filter(c=>c.joined>d30).length;
+  const prevC=state.customers.filter(c=>c.joined>d60&&c.joined<=d30).length;
+  animateValue($('#statNewCustomers'),newC);
+  const cPct=prevC?Math.round((newC-prevC)/prevC*100):100;
+  pctTrend('#statCustTrend',Math.abs(cPct),cPct>=0);
+
+  const pend=state.orders.filter(o=>o.status==='pending').length;
+  animateValue($('#statPending'),pend);
+  $('#navPendingBadge').textContent=pend;
+  $('#navPendingBadge').style.display=pend?'':'none';
+
+  // sales comparison sub text
+  const cur=sumOrders(ordersInRange(currentRange,today)),prev=sumOrders(ordersInRange(currentRange,isoOffset(currentRange,today)));
+  const sp=prev?Math.round((cur-prev)/prev*100):0;
+  $('#salesCompareSub').textContent=sp>=0?t('salesTrendUp',{n:sp}):t('salesTrendDown',{n:Math.abs(sp)});
+}
+
+function renderLowStock(){
+  const low=state.products.filter(p=>p.stock<=LOW_THRESHOLD).sort((a,b)=>a.stock-b.stock);
+  $('#lowStockList').innerHTML=low.length?low.map(p=>{
+    const cls=stockClass(p);
+    return `<div style="display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border)">
+      <div class="mini-thumb ${cls==='stock-out'?'':''}" style="background:var(--${p.stock===0?'danger':'warning'}-soft);color:var(--${p.stock===0?'danger':'warning'})"><i data-lucide="${p.stock===0?'x-circle':'alert-triangle'}"></i></div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13.5px">${esc(prodLabel(p))}</div>
+      <div style="font-size:12px;color:var(--muted)" class="${cls}">${p.stock===0?t('outStock'):p.stock+' '+t('left')}</div></div>
+      <span class="badge-st st-${p.stock===0?'cancelled':'pending'}">${t(stockKey(p))}</span></div>`;
+  }).join(''):`<div class="empty"><i data-lucide="check-circle-2"></i><div>${t('noNotifs')}</div></div>`;
+  refreshIcons();
+}
+
+function renderRecentOrders(){
+  const rows=[...state.orders].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,6);
+  $('#recentOrdersBody').innerHTML=rows.map(o=>{
+    const p=prodOf(o.productId);
+    return `<tr>
+      <td class="td-strong">${esc(o.id)}</td><td>${esc(custName(o.customerId))}</td>
+      <td>${esc(prodLabel(p))}${o.qty?' <span class="td-muted">('+o.qty+')</span>':''}</td>
+      <td class="td-strong">${fmt(o.amount)}</td><td class="td-muted">${fmtDate(o.date)}</td>
+      <td><span class="badge-st st-${o.status}">${t('st'+o.status.charAt(0).toUpperCase()+o.status.slice(1))}</span></td>
+      <td><div class="row-actions"><button class="sm-btn" onclick="viewOrder('${o.id}')" title="View"><i data-lucide="eye"></i></button></div></td>
+    </tr>`;
+  }).join('');
+  refreshIcons();
+}
+
+/* ===================== P / L ===================== */
+function renderPL(){
+  const rev=totalRevenue(),exp=totalExpenses(),net=rev-exp;
+  const months=monthlyPL();
+  const profit=months.filter(m=>m.pl>0).reduce((s,m)=>s+m.pl,0);
+  const loss=months.filter(m=>m.pl<0).reduce((s,m)=>s+Math.abs(m.pl),0);
+  animateValue($('#plTotalProfit'),profit,'৳');
+  animateValue($('#plTotalLoss'),loss,'৳');
+  const netEl=$('#plNet');netEl.textContent=fmt(Math.abs(net));netEl.style.color=net>=0?'var(--success)':'var(--danger)';
+  $('#plMargin').textContent=rev?Math.round(net/rev*100)+'%':'0%';
+  const byCat=expensesByCat();
+  const map=[['totalRevenue',rev,'var(--success)'],['teaExpenses',byCat['Tea Leaf Purchase']||0,'var(--warning)'],
+    ['packagingExpenses',byCat['Packaging']||0,'var(--info)'],['deliveryExpenses',byCat['Delivery']||0,'var(--primary)'],
+    ['marketingExpenses',byCat['Marketing']||0,'#9333EA'],['salaryExpenses',byCat['Employee Salary']||0,'#0EA5E9'],
+    ['electricityExpenses',byCat['Electricity']||0,'#F59E0B'],['otherExpenses',byCat['Other']||0,'var(--muted)'],
+    ['totalExpenses',exp,'var(--danger)']];
+  $('#plBreakdown').innerHTML=map.map(([k,v,c])=>
+    `<div class="pl-row"><div class="pl-k"><span class="pl-dot" style="background:${c}"></span>${t(k)}</div><div class="pl-v">${fmt(v)}</div></div>`
+  ).join('')+`<div class="pl-row total"><div class="pl-k">${t('netProfit')}</div><div class="pl-v" style="color:${net>=0?'var(--success)':'var(--danger)'}">${net>=0?fmt(net):'-'+fmt(Math.abs(net))}</div></div>`;
+}
+
+/* ===================== orders page ===================== */
+let orderSearchQ='',orderStatusF='all',sortNewest=true;
+function renderOrders(){
+  let rows=[...state.orders];
+  if(orderSearchQ){const q=orderSearchQ.toLowerCase();rows=rows.filter(o=>o.id.toLowerCase().includes(q)||custName(o.customerId).toLowerCase().includes(q));}
+  if(orderStatusF!=='all')rows=rows.filter(o=>o.status===orderStatusF);
+  rows.sort((a,b)=>sortNewest?b.date.localeCompare(a.date)||b.id.localeCompare(a.id):a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  const opts=['pending','processing','delivered','cancelled'].map(s=>`<option value="${s}">${t('st'+s.charAt(0).toUpperCase()+s.slice(1))}</option>`).join('');
+  $('#ordersBody').innerHTML=rows.length?rows.map(o=>{
+    const p=prodOf(o.productId);
+    return `<tr>
+      <td class="td-muted">${fmtDate(o.date)}</td>
+      <td class="td-strong">${esc(o.id)}</td><td>${esc(custName(o.customerId))}</td>
+      <td>${esc(prodLabel(p))}</td><td>${o.qty}</td><td class="td-strong">${fmt(o.amount)}</td>
+      <td><select class="status-select" data-status="${o.id}">${opts.replace(`value="${o.status}"`,`value="${o.status}" selected`)}</select></td>
+      <td><div class="row-actions">
+        <button class="sm-btn" onclick="viewOrder('${o.id}')" title="View"><i data-lucide="eye"></i></button>
+        <button class="sm-btn danger" onclick="deleteOrder('${o.id}')" title="Delete"><i data-lucide="trash-2"></i></button>
+      </div></td></tr>`;
+  }).join(''):`<tr><td colspan="8"><div class="empty"><i data-lucide="inbox"></i><div>${t('noResults')}</div></div></td></tr>`;
+  $$('#ordersBody .status-select').forEach(sel=>sel.addEventListener('change',()=>changeOrderStatus(sel.dataset.status,sel.value)));
+  refreshIcons();
+}
+function changeOrderStatus(id,status){
+  const o=state.orders.find(o=>o.id===id);if(!o)return;
+  o.status=status;saveData(state);renderAll();toast(t('toastStatusUpdated'));
+}
+function deleteOrder(id){
+  askConfirm(t('confirmDelOrder'),()=>{
+    state.orders=state.orders.filter(o=>o.id!==id);saveData(state);renderAll();toast(t('toastOrderDeleted'));
+  });
+}
+
+/* order details modal */
+let openOrderId=null;
+function viewOrder(id){
+  const o=state.orders.find(o=>o.id===id);if(!o)return;
+  openOrderId=id;
+  const p=prodOf(o.productId);
+  $('#odTitle').textContent=o.id;
+  $('#odDetails').innerHTML=[
+    ['orderId',o.id],['customer',custName(o.customerId)],['product',prodLabel(p)],
+    ['qty',o.qty+' '+t('kgUnit')],['amount',fmt(o.amount)],['date',fmtDate(o.date)],
+  ].map(([k,v])=>`<div class="detail-row"><span class="dk">${t(k)}</span><span class="dv">${esc(v)}</span></div>`).join('')
+  +`<div class="detail-row"><span class="dk">${t('status')}</span><span class="dv"><span class="badge-st st-${o.status}">${t('st'+o.status.charAt(0).toUpperCase()+o.status.slice(1))}</span></span></div>`;
+  $('#odStatusSelect').innerHTML=['pending','processing','delivered','cancelled'].map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${t('st'+s.charAt(0).toUpperCase()+s.slice(1))}</option>`).join('');
+  openModal('modalOrderDetails');
+}
+$('#odSave').addEventListener('click',()=>{
+  changeOrderStatus(openOrderId,$('#odStatusSelect').value);closeModal('modalOrderDetails');
+});
+$('#odDelete').addEventListener('click',()=>{closeModal('modalOrderDetails');deleteOrder(openOrderId);});
+
+/* new order modal */
+let newOrderTotal=0;
+function fillOrderSelects(){
+  $('#orderCust').innerHTML=state.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('#orderProd').innerHTML=state.products.map(p=>`<option value="${p.id}">${esc(prodLabel(p))} — ${fmt(p.price)} (${t(stockKey(p))}: ${p.stock})</option>`).join('');
+  updateOrderAmount();
+}
+function updateOrderAmount(){
+  const p=prodOf($('#orderProd').value),q=parseInt($('#orderQty').value)||0;
+  newOrderTotal=p?p.price*q:0;
+  $('#orderAmount').value=fmt(newOrderTotal);
+  const hint=$('#orderStockHint');
+  if(p&&p.stock===0){hint.textContent=t('outOfStockMsg');hint.style.color='var(--danger)';}
+  else if(p&&q>p.stock){hint.textContent=t('notEnoughStock',{n:p.stock});hint.style.color='var(--warning)';}
+  else hint.textContent='';
+}
+$('#orderProd').addEventListener('change',updateOrderAmount);
+$('#orderQty').addEventListener('input',updateOrderAmount);
+$('#saveOrderBtn').addEventListener('click',()=>{
+  const p=prodOf($('#orderProd').value),q=parseInt($('#orderQty').value)||0;
+  if(!p||q<1){toast(t('noResults'),'error');return;}
+  if(p.stock===0){toast(t('outOfStockMsg'),'error');return;}
+  if(q>p.stock){toast(t('notEnoughStock',{n:p.stock}),'warn');return;}
+  const maxNum=state.orders.reduce((m,o)=>Math.max(m,parseInt(o.id.replace(/\D/g,''))||0),1023);
+  const today=new Date().toISOString().slice(0,10);
+  state.orders.push({id:'PS-'+(maxNum+1),customerId:$('#orderCust').value,productId:p.id,qty:q,
+    amount:p.price*q,date:$('#orderDate').value||today,status:$('#orderStatus').value});
+  p.stock-=q;p.sold+=q;
+  saveData(state);renderAll();closeModal('modalOrder');
+  toast(t('toastOrderAdded'));
+});
+
+/* ===================== products ===================== */
+let prodEditId=null;
+const typeIcon={black:'coffee',green:'leaf',masala:'sparkles',special:'award',herbal:'flower-2'};
+function renderProducts(){
+  const q=$('#productSearch').value.toLowerCase(),f=$('#productStockFilter').value;
+  let rows=state.products.filter(p=>p.name.toLowerCase().includes(q));
+  if(f!=='all')rows=rows.filter(p=>f==='out'?p.stock===0:(f==='low'?p.stock>0&&p.stock<=LOW_THRESHOLD:p.stock>LOW_THRESHOLD));
+  $('#prodGrid').innerHTML=rows.length?rows.map(p=>`
+    <div class="card prod-card">
+      <div class="prod-visual"><i data-lucide="${typeIcon[p.type]||'coffee'}"></i><span class="price-tag">${fmt(p.price)}</span></div>
+      <div class="prod-body">
+        <div class="prod-name">${esc(p.name)}</div>
+        <div class="prod-meta">${esc(p.size)} · <span class="${stockClass(p)}">${t(stockKey(p))}</span></div>
+        <div class="prod-stats">
+          <div class="prod-stat"><div class="ps-v ${stockClass(p)}">${p.stock}</div><div class="ps-k">${t('stock')}</div></div>
+          <div class="prod-stat"><div class="ps-v">${p.sold}</div><div class="ps-k">${t('unitsSold')}</div></div>
+        </div>
+      </div>
+      <div class="prod-actions">
+        <button class="sm-btn" onclick="viewProduct('${p.id}')" title="View"><i data-lucide="eye"></i></button>
+        <button class="sm-btn" onclick="editProduct('${p.id}')" title="Edit"><i data-lucide="pencil"></i></button>
+        <button class="sm-btn danger" onclick="deleteProduct('${p.id}')" title="Delete"><i data-lucide="trash-2"></i></button>
+      </div>
+    </div>`).join(''):`<div class="card empty" style="grid-column:1/-1"><i data-lucide="package-open"></i><div>${t('noResults')}</div></div>`;
+  refreshIcons();
+}
+$('#addProductBtn').addEventListener('click',()=>{prodEditId=null;$('#prodModalTitle').textContent=t('addProduct');
+  $('#pName').value='';$('#pSize').value='';$('#pPrice').value='';$('#pStock').value='';$('#pType').value='black';openModal('modalProduct');});
+function editProduct(id){
+  const p=prodOf(id);if(!p)return;prodEditId=id;
+  $('#prodModalTitle').textContent=t('editProduct');
+  $('#pName').value=p.name;$('#pSize').value=p.size;$('#pPrice').value=p.price;$('#pStock').value=p.stock;$('#pType').value=p.type;
+  openModal('modalProduct');
+}
+$('#saveProductBtn').addEventListener('click',()=>{
+  const name=$('#pName').value.trim(),size=$('#pSize').value.trim()||'250g',
+        price=parseFloat($('#pPrice').value)||0,stock=parseInt($('#pStock').value)||0,type=$('#pType').value;
+  if(!name){toast(t('noResults'),'error');return;}
+  if(prodEditId){const p=prodOf(prodEditId);Object.assign(p,{name,size,price,stock,type});}
+  else state.products.push({id:'p'+Date.now(),name,size,price,stock,sold:0,type});
+  saveData(state);renderAll();closeModal('modalProduct');toast(t('toastProductSaved'));
+});
+function deleteProduct(id){
+  askConfirm(t('confirmDelProduct'),()=>{
+    state.products=state.products.filter(p=>p.id!==id);
+    saveData(state);renderAll();toast(t('toastProductDeleted'));
+  });
+}
+function viewProduct(id){
+  const p=prodOf(id);if(!p)return;
+  const rev=validOrders().filter(o=>o.productId===id).reduce((s,o)=>s+o.amount,0);
+  $('#pdDetails').innerHTML=[
+    ['productName',p.name],['size',p.size],['price',fmt(p.price)],['stock',p.stock+' ('+t(stockKey(p))+')'],
+    ['unitsSold',p.sold],['type',t('type'+p.type.charAt(0).toUpperCase()+p.type.slice(1))],
+    ['totalRevenue',fmt(rev)]
+  ].map(([k,v])=>`<div class="detail-row"><span class="dk">${t(k)}</span><span class="dv">${esc(v)}</span></div>`).join('');
+  openModal('modalProductDetails');
+}
+
+/* ===================== inventory ===================== */
+function renderInventory(){
+  const total=state.products.reduce((s,p)=>s+p.stock,0);
+  $('#invTotalStock').textContent=total.toLocaleString('en-IN');
+  $('#invAvail').textContent=total.toLocaleString('en-IN');
+  $('#invLow').textContent=state.products.filter(p=>p.stock>0&&p.stock<=LOW_THRESHOLD).length;
+  $('#invOut').textContent=state.products.filter(p=>p.stock===0).length;
+  $('#invBody').innerHTML=state.products.map(p=>`
+    <tr>
+      <td><div class="cell-prod"><div class="mini-thumb"><i data-lucide="${typeIcon[p.type]||'coffee'}"></i></div>
+        <div><div class="td-strong">${esc(p.name)}</div><div class="td-muted">${esc(p.size)}</div></div></div></td>
+      <td class="td-strong">${fmt(p.price)}</td>
+      <td><span class="badge-st st-${p.stock===0?'cancelled':(p.stock<=LOW_THRESHOLD?'pending':'delivered')}">${p.stock} — ${t(stockKey(p))}</span></td>
+      <td>${p.sold}</td>
+      <td><div style="display:flex;gap:8px;align-items:center">
+        <input class="stock-input" type="number" min="0" value="${p.stock}" data-stock="${p.id}" />
+        <button class="btn btn-outline btn-sm" data-save-stock="${p.id}">${t('save')}</button>
+      </div></td>
+    </tr>`).join('');
+  $$('[data-save-stock]').forEach(b=>b.addEventListener('click',()=>{
+    const p=prodOf(b.dataset.saveStock),input=$(`[data-stock="${p.id}"]`);
+    p.stock=Math.max(0,parseInt(input.value)||0);saveData(state);renderAll();toast(t('toastStockUpdated'));
+  }));
+  refreshIcons();
+}
+
+/* ===================== customers ===================== */
+function renderCustomers(){
+  const q=$('#customerSearch').value.toLowerCase();
+  const rows=state.customers.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));
+  let rev=0,count=0;
+  $('#custBody').innerHTML=rows.length?rows.map(c=>{
+    const st=custStats(c.id);rev+=st.spent;count+=st.count;
+    return `<tr>
+      <td><div class="cell-prod"><div class="avatar" style="background:var(--primary-soft);color:var(--primary)">${esc(c.name.charAt(0))}</div>
+        <div><div class="td-strong">${esc(c.name)}</div><div class="td-muted">${t('joined')}: ${fmtDate(c.joined)}</div></div></div></td>
+      <td>${esc(c.phone)}</td><td>${st.count}</td><td class="td-strong">${fmt(st.spent)}</td>
+      <td class="td-muted">${st.last?fmtDate(st.last):'—'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="viewCustomer('${c.id}')"><i data-lucide="eye"></i><span>${t('viewProfile')}</span></button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="6"><div class="empty"><i data-lucide="users"></i><div>${t('noResults')}</div></div></td></tr>`;
+  $('#custTotal').textContent=state.customers.length;
+  $('#custRevenue').textContent=fmt(validOrders().reduce((s,o)=>s+o.amount,0));
+  const spentAll=state.customers.reduce((s,c)=>s+custStats(c.id).spent,0);
+  $('#custAvg').textContent=fmt(state.customers.length?spentAll/state.customers.length:0);
+  refreshIcons();
+}
+function viewCustomer(id){
+  const c=state.customers.find(c=>c.id===id);if(!c)return;
+  const st=custStats(id);
+  $('#cmTitle').textContent=c.name;
+  $('#cmDetails').innerHTML=[
+    ['phone',c.phone],['totalOrders',st.count],['totalSpent',fmt(st.spent)],
+    ['lastPurchase',st.last?fmtDate(st.last):t('neverBought')],['joined',fmtDate(c.joined)]
+  ].map(([k,v])=>`<div class="detail-row"><span class="dk">${t(k)}</span><span class="dv">${esc(v)}</span></div>`).join('');
+  const hist=validOrders().filter(o=>o.customerId===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15);
+  $('#cmHistory').innerHTML=hist.length?hist.map(o=>{
+    const p=prodOf(o.productId);
+    return `<div class="ch-row"><div><b>${esc(o.id)}</b> · ${esc(prodLabel(p))}</div>
+      <div style="text-align:right;white-space:nowrap"><div>${fmt(o.amount)}</div><div class="td-muted" style="font-size:11px">${fmtDate(o.date)}</div></div></div>`;
+  }).join(''):`<div class="ch-row">${t('neverBought')}</div>`;
+  openModal('modalCustomer');
+}
+
+/* ===================== expenses ===================== */
+let expEditId=null;
+function renderExpenses(){
+  const q=$('#expenseSearch').value.toLowerCase(),f=$('#expenseCatFilter').value;
+  let rows=[...state.expenses].sort((a,b)=>b.date.localeCompare(a.date));
+  if(q)rows=rows.filter(e=>e.title.toLowerCase().includes(q)||e.category.toLowerCase().includes(q));
+  if(f!=='all')rows=rows.filter(e=>e.category===f);
+  $('#expBody').innerHTML=rows.length?rows.map(e=>`
+    <tr><td class="td-muted">${fmtDate(e.date)}</td><td class="td-strong">${esc(e.title)}</td>
+    <td><span class="badge-st st-processing">${t('cat'+({catMap:{'Tea Leaf Purchase':'Tea','Packaging':'Packaging','Delivery':'Delivery','Marketing':'Marketing','Employee Salary':'Salary','Electricity':'Electricity','Other':'Other'}[e.category]}||'Other'))}</span></td>
+    <td class="td-strong">${fmt(e.amount)}</td>
+    <td><div class="row-actions">
+      <button class="sm-btn" onclick="editExpense('${e.id}')" title="Edit"><i data-lucide="pencil"></i></button>
+      <button class="sm-btn danger" onclick="deleteExpense('${e.id}')" title="Delete"><i data-lucide="trash-2"></i></button>
+    </div></td></tr>`).join(''):`<tr><td colspan="5"><div class="empty"><i data-lucide="receipt"></i><div>${t('noResults')}</div></div></td></tr>`;
+  const mk=todayISO().slice(0,7);
+  $('#expMonth').textContent=fmt(state.expenses.filter(e=>monthKey(e.date)===mk).reduce((s,e)=>s+e.amount,0));
+  $('#expTotal').textContent=fmt(totalExpenses());
+  $('#expCount').textContent=state.expenses.length;
+  refreshIcons();
+}
+const CAT_KEY={'Tea Leaf Purchase':'catTea','Packaging':'catPackaging','Delivery':'catDelivery','Marketing':'catMarketing','Employee Salary':'catSalary','Electricity':'catElectricity','Other':'catOther'};
+$('#addExpenseBtn').addEventListener('click',()=>{expEditId=null;$('#expModalTitle').textContent=t('addExpense');
+  $('#eTitle').value='';$('#eCat').value='Tea Leaf Purchase';$('#eAmount').value='';$('#eDate').value=todayISO();openModal('modalExpense');});
+function editExpense(id){
+  const e=state.expenses.find(e=>e.id===id);if(!e)return;expEditId=id;
+  $('#expModalTitle').textContent=t('editExpense');
+  $('#eTitle').value=e.title;$('#eCat').value=e.category;$('#eAmount').value=e.amount;$('#eDate').value=e.date;
+  openModal('modalExpense');
+}
+$('#saveExpenseBtn').addEventListener('click',()=>{
+  const title=$('#eTitle').value.trim(),category=$('#eCat').value,amount=parseFloat($('#eAmount').value)||0,date=$('#eDate').value||todayISO();
+  if(!title||amount<=0){toast(t('noResults'),'error');return;}
+  if(expEditId){const e=state.expenses.find(e=>e.id===expEditId);Object.assign(e,{title,category,amount,date});}
+  else state.expenses.push({id:'e'+Date.now(),title,category,amount,date});
+  saveData(state);renderAll();closeModal('modalExpense');toast(t('toastExpenseSaved'));
+});
+function deleteExpense(id){
+  askConfirm(t('confirmDelExpense'),()=>{
+    state.expenses=state.expenses.filter(e=>e.id!==id);saveData(state);renderAll();toast(t('toastExpenseDeleted'));
+  });
+}
+
+/* ===================== notifications ===================== */
+let notifs=JSON.parse(localStorage.getItem('ps_notifs')||'null');
+function buildNotifs(){
+  const list=[];
+  state.products.filter(p=>p.stock<=LOW_THRESHOLD).sort((a,b)=>a.stock-b.stock).forEach(p=>{
+    list.push({icon:p.stock===0?'x-circle':'alert-triangle',cls:p.stock===0?'var(--danger)':'var(--warning)',
+      bg:p.stock===0?'var(--danger-soft)':'var(--warning-soft)',
+      msg:p.stock===0?t('outNotif',{p:prodLabel(p)}):t('lowNotif',{p:prodLabel(p),n:p.stock}),
+      time:todayISO(),unread:true});
+  });
+  const pend=state.orders.filter(o=>o.status==='pending').length;
+  if(pend)list.push({icon:'clock',cls:'var(--info)',bg:'var(--info-soft)',msg:t('pendingNotif',{n:pend}),time:todayISO(),unread:true});
+  return list;
+}
+function renderNotifs(){
+  if(!notifs)notifs=buildNotifs();
+  const unread=notifs.filter(n=>n.unread).length;
+  $('#notifBadge').textContent=unread;$('#notifBadge').style.display=unread?'':'none';
+  $('#notifList').innerHTML=notifs.length?notifs.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''}">
+      <div class="notif-icon" style="background:${n.bg};color:${n.cls}"><i data-lucide="${n.icon}"></i></div>
+      <div><div class="n-title">${esc(n.msg)}</div><div class="n-time">${fmtDate(n.time)}</div></div>
+    </div>`).join(''):`<div class="notif-empty">${t('noNotifs')}</div>`;
+  refreshIcons();
+}
+$('#notifBtn').addEventListener('click',e=>{e.stopPropagation();$('#notifPanel').classList.toggle('show');});
+$('#markReadBtn').addEventListener('click',()=>{notifs=notifs.map(n=>({...n,unread:false}));saveNotifs();renderNotifs();});
+function saveNotifs(){localStorage.setItem('ps_notifs',JSON.stringify(notifs));}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#notifPanel')&&!e.target.closest('#notifBtn'))$('#notifPanel').classList.remove('show');
+  if(!e.target.closest('.search-wrap'))$('#searchDrop').classList.remove('show');
+});
+
+/* ===================== global search ===================== */
+$('#globalSearch').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase(),drop=$('#searchDrop');
+  if(!q){drop.classList.remove('show');return;}
+  const orders=state.orders.filter(o=>o.id.toLowerCase().includes(q)||custName(o.customerId).toLowerCase().includes(q)).slice(0,5);
+  const prods=state.products.filter(p=>p.name.toLowerCase().includes(q)).slice(0,5);
+  let html='';
+  if(orders.length)html+=`<div class="sd-group">${t('searchOrdersLbl')}</div>`+orders.map(o=>
+    `<div class="sd-item" data-go-order="${o.id}"><i data-lucide="shopping-cart"></i><div><div style="font-weight:600">${esc(o.id)}</div><div class="td-muted" style="font-size:12px">${esc(custName(o.customerId))} · ${fmt(o.amount)}</div></div></div>`).join('');
+  if(prods.length)html+=`<div class="sd-group">${t('searchProductsLbl')}</div>`+prods.map(p=>
+    `<div class="sd-item" data-go-product="${p.id}"><i data-lucide="package"></i><div><div style="font-weight:600">${esc(p.name)}</div><div class="td-muted" style="font-size:12px">${esc(p.size)} · ${fmt(p.price)}</div></div></div>`).join('');
+  drop.innerHTML=html||`<div class="sd-empty">${t('noResults')}</div>`;
+  drop.classList.add('show');refreshIcons();
+  $$('[data-go-order]').forEach(el=>el.addEventListener('click',()=>{drop.classList.remove('show');switchPage('orders');viewOrder(el.dataset.goOrder);}));
+  $$('[data-go-product]').forEach(el=>el.addEventListener('click',()=>{drop.classList.remove('show');switchPage('products');viewProduct(el.dataset.goProduct);}));
+});
+
+/* ===================== modals ===================== */
+function openModal(id){$('#'+id).classList.add('show');refreshIcons();}
+function closeModal(id){$('#'+id).classList.remove('show');}
+$$('.modal-backdrop').forEach(mb=>{
+  mb.addEventListener('click',e=>{if(e.target===mb)mb.classList.remove('show');});
+  $$('[data-close]',0);
+  mb.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>mb.classList.remove('show')));
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal-backdrop.show').forEach(m=>m.classList.remove('show'));});
+let confirmCb=null;
+function askConfirm(msg,cb){$('#confirmMsg').textContent=msg;confirmCb=cb;openModal('modalConfirm');}
+$('#confirmYes').addEventListener('click',()=>{closeModal('modalConfirm');if(confirmCb)confirmCb();confirmCb=null;});
+$$('[data-open="order"]').forEach(b=>b.addEventListener('click',()=>{
+  fillOrderSelects();$('#orderQty').value=1;$('#orderDate').value=todayISO();$('#orderStatus').value='pending';
+  openModal('modalOrder');
+}));
+
+/* ===================== filters bindings ===================== */
+$('#orderSearch').addEventListener('input',e=>{orderSearchQ=e.target.value;renderOrders();});
+$('#orderStatusFilter').addEventListener('change',e=>{orderStatusF=e.target.value;renderOrders();});
+$('#orderSortDate').addEventListener('click',()=>{sortNewest=!sortNewest;$('#orderSortLabel').textContent=t(sortNewest?'sortNewest':'sortOldest');renderOrders();});
+$('#sortOrdersDate').addEventListener('click',()=>{sortNewest=!sortNewest;$('#orderSortLabel').textContent=t(sortNewest?'sortNewest':'sortOldest');renderOrders();});
+$('#productSearch').addEventListener('input',renderProducts);
+$('#productStockFilter').addEventListener('change',renderProducts);
+$('#customerSearch').addEventListener('input',renderCustomers);
+$('#expenseSearch').addEventListener('input',renderExpenses);
+$('#expenseCatFilter').addEventListener('change',renderExpenses);
+$('#rangeTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.range-tab');if(!b)return;
+  currentRange=parseInt(b.dataset.range);
+  $$('.range-tab').forEach(x=>x.classList.toggle('active',x===b));
+  buildSalesChart();animateStats();
+});
+
+/* ===================== charts ===================== */
+const charts={};
+let currentRange=7;
+function cv(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();}
+function chartColors(){
+  return {text:cv('--muted'),grid:cv('--border'),primary:cv('--primary'),green:cv('--success'),red:cv('--danger')};
+}
+function baseOpts(){
+  const c=chartColors();
+  return{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{
+      legend:{display:false},
+      tooltip:{backgroundColor:cv('--card'),titleColor:cv('--text'),bodyColor:cv('--text-soft'),borderColor:c.grid,borderWidth:1,padding:12,cornerRadius:10,displayColors:true}
+    },
+    scales:{
+      x:{grid:{display:false},ticks:{color:c.text,font:{size:11}}},
+      y:{grid:{color:c.grid},ticks:{color:c.text,font:{size:11},callback:v=>'৳'+(v>=1000?(v/1000)+'k':v)},beginAtZero:true}
+    }
+  };
+}
+function destroyChart(key){if(charts[key]){charts[key].destroy();delete charts[key];}}
+function chartLabelsForRange(range){
+  const today=new Date(todayISO());
+  if(range===7){return Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-6+i);return d.toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{weekday:'short'});});}
+  if(range===30){return Array.from({length:30},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-29+i);return String(d.getDate());});}
+  if(range===90){const lbl=[],keys=[];for(let w=12;w>=0;w--){const end=new Date(today);end.setDate(end.getDate()-w*7);keys.push(end.toISOString().slice(0,10));lbl.push((end.getMonth()+1)+'/'+end.getDate());}return{lbl,keys,weekly:true};}
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+}
+function seriesForRange(range){
+  const today=todayISO();
+  if(range===90){
+    const {keys}=chartLabelsForRange(90);const vals=[];
+    for(let i=0;i<keys.length;i++){const start=i===0?'0000-00-00':isoOffset(7,keys[i]);vals.push(sumOrders(validOrders().filter(o=>o.date<=keys[i]&&o.date>start)));}
+    return vals;
+  }
+  if(range===365){
+    return chartLabelsForRange(365).map((_,i)=>{
+      const d=new Date('2026-11-27');d.setMonth(d.getMonth()-(11-i));
+      const m=d.toISOString().slice(0,7);
+      return sumOrders(validOrders().filter(o=>monthKey(o.date)===m));
+    });
+  }
+  const n=range===7?7:30;
+  return Array.from({length:n},(_,i)=>{const day=isoOffset(n-1-i,today);return sumOrders(validOrders().filter(o=>o.date===day));});
+}
+function buildSalesChart(){
+  destroyChart('sales');const el=$('#salesChart');if(!el||!window.Chart)return;
+  const c=chartColors();
+  const range=currentRange;
+  let labels,weekly=false;
+  const lblObj=chartLabelsForRange(range);
+  if(lblObj.weekly){labels=lblObj.lbl;weekly=true;}
+  else labels=lblObj;
+  const data=weekly?(()=>{const {keys}=chartLabelsForRange(range);return keys.map((k,i)=>{const start=i===0?'0000-00-00':isoOffset(7,k);return sumOrders(validOrders().filter(o=>o.date<=k&&o.date>start));});})():seriesForRange(range);
+  const type=range===365?'bar':'line';
+  const grad=el.getContext('2d').createLinearGradient(0,0,0,320);
+  grad.addColorStop(0,'rgba(20,83,45,.22)');grad.addColorStop(1,'rgba(20,83,45,0)');
+  const opts=baseOpts();
+  if(type==='line'){opts.elements={line:{tension:.4,borderWidth:3}};}
+  else{opts.scales.x.grid={display:false};}
+  charts.sales=new Chart(el,{type,data:{labels,datasets:[{label:t('totalRevenue'),data,
+    borderColor:c.primary,backgroundColor:type==='line'?grad:c.primary,fill:type==='line',
+    pointRadius:3,pointBackgroundColor:c.primary,pointBorderColor:cv('--card'),pointBorderWidth:2,
+    pointHoverRadius:6,hoverBackgroundColor:type==='bar'?c.green:c.primary,borderRadius:8,maxBarThickness:38}]},options:opts});
+}
+function buildMonthlyChart(){
+  destroyChart('monthly');const el=$('#monthlyChart');if(!el||!window.Chart)return;
+  const c=chartColors();
+  const data=chartLabelsForRange(365).map((_,i)=>{const d=new Date('2026-11-27');d.setMonth(d.getMonth()-(11-i));const m=d.toISOString().slice(0,7);
+    return sumOrders(validOrders().filter(o=>monthKey(o.date)===m));});
+  const opts=baseOpts();opts.scales.y.display=true;
+  charts.monthly=new Chart(el,{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets:[{label:t('totalRevenue'),data,backgroundColor:c.primary,hoverBackgroundColor:c.green,borderRadius:7,maxBarThickness:26}]},options:opts});
+}
+function buildPLChart(){
+  destroyChart('pl');const el=$('#plChart');if(!el||!window.Chart)return;
+  const c=chartColors();
+  const months=monthlyPL().slice(-6);
+  const labels=months.map(m=>new Date(m.m+'-01').toLocaleDateString('en-GB',{month:'short'}));
+  const plData=months.map(m=>m.pl);
+  const opts=baseOpts();
+  opts.plugins.tooltip.callbacks={label:ctx=>(ctx.raw>=0?t('netProfit'):t('totalLoss'))+': '+fmt(Math.abs(ctx.raw))};
+  charts.pl=new Chart(el,{type:'bar',data:{labels,datasets:[{label:t('netProfit'),data:plData,
+    backgroundColor:plData.map(v=>v>=0?c.green:c.red),borderRadius:8,maxBarThickness:34}]},options:opts});
+}
+function buildAnalyticsCharts(){
+  if(!window.Chart)return;
+  const c=chartColors();
+  // line: sales 30 days
+  destroyChart('anaLine');
+  const el1=$('#anaLine');
+  if(el1){
+    const ctx=el1.getContext('2d');const grad=ctx.createLinearGradient(0,0,0,300);
+    grad.addColorStop(0,'rgba(20,83,45,.2)');grad.addColorStop(1,'rgba(20,83,45,0)');
+    const labels=chartLabelsForRange(30),data=seriesForRange(30);
+    const opts=baseOpts();opts.elements={line:{tension:.4,borderWidth:3}};
+    charts.anaLine=new Chart(el1,{type:'line',data:{labels,datasets:[{label:t('totalRevenue'),data,borderColor:c.primary,backgroundColor:grad,fill:true,pointRadius:2,pointHoverRadius:5,pointBackgroundColor:c.primary}]},options:opts});
+  }
+  // bar: revenue by product
+  destroyChart('anaBar');
+  const el2=$('#anaBar');
+  if(el2){
+    const rev={};validOrders().forEach(o=>{const p=prodOf(o.productId);if(p)rev[prodLabel(p)]=(rev[prodLabel(p)]||0)+o.amount;});
+    const entries=Object.entries(rev).sort((a,b)=>b[1]-a[1]);
+    charts.anaBar=new Chart(el2,{type:'bar',data:{labels:entries.map(e=>e[0]),
+      datasets:[{data:entries.map(e=>e[1]),backgroundColor:c.primary,hoverBackgroundColor:c.green,borderRadius:7,maxBarThickness:30}]},
+      options:{...baseOpts(),indexAxis:'y',plugins:{legend:{display:false},tooltip:{...baseOpts().plugins.tooltip,callbacks:{label:ctx=>fmt(ctx.raw)}}},scales:{x:{grid:{color:c.grid},ticks:{color:c.text}},y:{grid:{display:false},ticks:{color:c.text,font:{size:10.5}}}}}});
+  }
+  // pie: order status
+  destroyChart('anaPie');
+  const el3=$('#anaPie');
+  if(el3){
+    const st={};state.orders.forEach(o=>{st[o.status]=(st[o.status]||0)+1;});
+    const keys=Object.keys(st);
+    const colors={delivered:c.green,pending:'#D97706',processing:'#2563EB',cancelled:c.red};
+    const opts=baseOpts();opts.scales={};opts.plugins.legend={display:true,position:'bottom',labels:{color:c.text,usePointStyle:true,pointStyle:'circle',padding:16}};
+    charts.anaPie=new Chart(el3,{type:'pie',data:{labels:keys.map(k=>t('st'+k.charAt(0).toUpperCase()+k.slice(1))),
+      datasets:[{data:keys.map(k=>st[k]),backgroundColor:keys.map(k=>colors[k]||c.primary),borderColor:cv('--card'),borderWidth:3,hoverOffset:10}]},options:opts});
+  }
+  // doughnut: expenses
+  destroyChart('anaDoughnut');
+  const el4=$('#anaDoughnut');
+  if(el4){
+    const byCat=expensesByCat();const keys=Object.keys(byCat);
+    const palette=['#14532D','#16A34A','#2563EB','#9333EA','#0EA5E9','#F59E0B','#94A3B8'];
+    const opts=baseOpts();opts.scales={};opts.cutout='62%';
+    opts.plugins.legend={display:true,position:'bottom',labels:{color:c.text,usePointStyle:true,pointStyle:'circle',padding:14,font:{size:10.5}}};
+    charts.anaDoughnut=new Chart(el4,{type:'doughnut',data:{labels:keys.map(k=>t(CAT_KEY[k]||'catOther')),
+      datasets:[{data:keys.map(k=>byCat[k]),backgroundColor:palette,borderColor:cv('--card'),borderWidth:3,hoverOffset:10}]},options:opts});
+  }
+  // line: customer growth
+  destroyChart('anaCust');
+  const el5=$('#anaCust');
+  if(el5){
+    const data=chartLabelsForRange(365).map((_,i)=>{const d=new Date('2026-11-27');d.setMonth(d.getMonth()-(11-i));const m=d.toISOString().slice(0,7);
+      return state.customers.filter(c=>monthKey(c.joined)===m).length;});
+    const opts=baseOpts();opts.elements={line:{tension:.4,borderWidth:3}};
+    charts.anaCust=new Chart(el5,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[{label:t('newCustomers'),data,borderColor:c.green,backgroundColor:'rgba(22,163,74,.12)',fill:true,pointRadius:3,pointBackgroundColor:c.green,stepped:false}]},options:opts});
+  }
+}
+function renderPageCharts(page){
+  if(page==='dashboard'){buildSalesChart();buildMonthlyChart();buildPLChart();}
+  if(page==='analytics')buildAnalyticsCharts();
+}
+function rebuildAllCharts(){renderPageCharts(currentPage);renderAnalyticsStats();}
+
+function renderAnalyticsStats(){
+  const rev=totalRevenue(),exp=totalExpenses(),net=rev-exp;
+  $('#anaRevenue').textContent=fmt(rev);
+  $('#anaOrders').textContent=state.orders.length;
+  $('#anaMargin').textContent=rev?Math.round(net/rev*100)+'%':'0%';
+  $('#anaAov').textContent=fmt(state.orders.length?rev/state.orders.length:0);
+}
+
+/* ===================== reveal on scroll ===================== */
+let observer;
+function observeReveals(){
+  if(!observer)observer=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('revealed');observer.unobserve(en.target);}});
+  },{threshold:.08});
+  $$('.reveal:not(.revealed)').forEach(el=>observer.observe(el));
+}
+
+/* ===================== settings ===================== */
+function fillSettings(){
+  $('#setBizName').value=settings.bizName;$('#setOwner').value=settings.owner;$('#setPhone').value=settings.phone;
+  $('#setEmail').value=settings.email;$('#setAddress').value=settings.address;
+  $('#setLang').value=lang;$('#setTheme').value=theme;
+  renderLogo();
+  $('#ownerNameTop').textContent=settings.owner;
+  $('#avatarInitials').textContent=(settings.owner||'S').charAt(0).toUpperCase();
+}
+function renderLogo(){
+  const el=$('#logoPreview');
+  el.innerHTML=settings.logo?`<img src="${settings.logo}" alt="logo"/>`:'<i data-lucide="leaf"></i>';
+  refreshIcons();
+}
+$('#logoInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{settings.logo=r.result;renderLogo();};r.readAsDataURL(f);
+});
+$('#saveSettings').addEventListener('click',()=>{
+  settings.bizName=$('#setBizName').value.trim()||'PINIK SIP';
+  settings.owner=$('#setOwner').value.trim()||'Owner';
+  settings.phone=$('#setPhone').value.trim();settings.email=$('#setEmail').value.trim();settings.address=$('#setAddress').value.trim();
+  saveSettings();
+  const newLang=$('#setLang').value,newTheme=$('#setTheme').value;
+  if(newLang!==lang){lang=newLang;localStorage.setItem('ps_lang',lang);}
+  if(newTheme!==theme){theme=newTheme;localStorage.setItem('ps_theme',theme);applyTheme();rebuildAllCharts();}
+  $('#ownerNameTop').textContent=settings.owner;
+  $('#avatarInitials').textContent=(settings.owner||'S').charAt(0).toUpperCase();
+  applyLang();
+  toast(t('toastSettingsSaved'));
+});
+$('#resetDemoBtn').addEventListener('click',()=>{
+  askConfirm(t('resetDemo')+' — '+t('confirmDelete'),()=>{
+    state=seedData();saveData(state);notifs=null;localStorage.removeItem('ps_notifs');
+    renderAll();rebuildAllCharts();toast(t('demoBadge'));
+  });
+});
+
+/* ===================== render all ===================== */
+function renderAll(){
+  animateStats();
+  renderLowStock();
+  renderRecentOrders();
+  renderPL();
+  renderOrders();
+  renderProducts();
+  renderInventory();
+  renderCustomers();
+  renderExpenses();
+  renderNotifs();
+  renderAnalyticsStats();
+  fillSettings();
+  renderPageCharts(currentPage);
+  observeReveals();
+}
+
+/* ===================== init ===================== */
+applyTheme();
+fillSettings();
+applyLang();
+refreshIcons();
+observeReveals();
+setTimeout(animateStats,150);
+</script>
+</body>
+</html>
